@@ -314,14 +314,14 @@ Con `npx vite` (5173) y `velxio-spike` (3080) arriba:
 
 Sesión de Claude abierta en `repo/`:
 
-1. `/opsx:propose` → `openspec/changes/<change>/` con `proposal.md`,
+1. `/openspec-propose` → `openspec/changes/<change>/` con `proposal.md`,
    `design.md`, `tasks.md` y `specs/bloques/<capacidad>/spec.md` (delta:
    requisitos y escenarios del bloque). Capacidades actuales en
    `openspec/specs/bloques/` (`buzzermusic`, `paquetes`, `catalogo-base`,
    `generador-clasico`, `generador-corrutinas`…).
 2. `openspec validate <change> --strict`.
-3. `/opsx:apply <change>`: implementa las tareas (pasos 1–8).
-4. `/opsx:archive`: mueve el change a `archive/` y fusiona las specs.
+3. `/openspec-apply-change <change>`: implementa las tareas (pasos 1–8).
+4. `/openspec-archive-change`: mueve el change a `archive/` y fusiona las specs.
 
 ---
 

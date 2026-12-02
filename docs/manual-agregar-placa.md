@@ -16,7 +16,7 @@ agregar otra placa es llenar la ficha y seguir los pasos 4 a 11. Lo marcado
 
 ## 0. Antes de empezar
 
-- Abrir un change: `/opsx:propose placa-<nombre>` con la sesión en `repo/`.
+- Abrir un change: `/openspec-propose placa-<nombre>` con la sesión en `repo/`.
   Una placa por change.
 - Revisar los lugares que suponen el UNO (búsqueda rápida):
   `grep -rn "arduino-uno\|arduino:avr:uno\|UNO" frontend/src/bloquino frontend/src/blocks frontend/src/__tests__ scripts docker Dockerfile.bloquino`.
@@ -237,7 +237,7 @@ Deltas en `openspec/changes/placa-<nombre>/specs/`, con
   `bloques/editor` o una nueva `interfaz/placas`).
 
 Validar con `openspec validate placa-<nombre>`, implementar con
-`/opsx:apply placa-<nombre>` y archivar al terminar. Decisiones nuevas al
+`/openspec-apply-change placa-<nombre>` y archivar al terminar. Decisiones nuevas al
 final de `../docs/decisiones.md`.
 
 ## 11. Cierre

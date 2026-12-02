@@ -18,4 +18,4 @@
 ## Workflow follow-up
 
 - Pablo completa la columna «Destino».
-- Con el inventario aprobado: `/opsx:update inventario-velxio` para la fase 2 (quitar `skip_specs`, specs, diseño y tareas de la limpieza).
+- Con el inventario aprobado: `/openspec-update-change inventario-velxio` para la fase 2 (quitar `skip_specs`, specs, diseño y tareas de la limpieza).
