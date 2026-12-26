@@ -1,5 +1,21 @@
 # Proposal
 
+> **En espera de `h12-compilador-navegador`** (revisión del 2026-12-24, `docs/revision-2026-12-24.md`). La meta ahora incluye **Mac**, y este plan se escribió solo para Windows.
+>
+> **Si h12 pasa**, se reescribe mucho más chico: la página de `h14-web-publica` en una ventana de Electron, para Windows y Mac.
+> - Salen: `servicio.mjs`, el compilador portátil, `base.json` y su huella, el paquete `.asar` con «Actualizar desde archivo» y `h11`. La aplicación se actualiza entera, porque pesa cerca de un cuarto.
+> - Quedan: ventana única, puerto serie, doble clic en un `.bloquino`, menú, driver CH340 y versión a la vista.
+> - Se suma en Mac: construcción en GitHub Actions, firma y notarización (US$99 al año; sin ellas el usuario tiene que abrirla desde Ajustes y no hay actualización automática), y una prueba en un Mac real con la placa.
+> - En Windows: evaluar la tienda de Microsoft, que firma gratis, si acepta el puerto serie.
+>
+> **Si h12 no pasa**, sigue este diseño con cuatro correcciones:
+> 1. `servicio.mjs` acepta solo nombres `.ino`, `.h`, `.cpp` y `.c`, sin carpetas. Rechazar solo lo que «sale de la carpeta» deja pasar un `sketch.yaml`, que cambia la configuración de `arduino-cli`.
+> 2. Tiempo límite por compilación, que termina también los procesos hijos.
+> 3. Mac con un `avr-gcc` para ARM: el oficial es `x86_64` y depende de Rosetta, que Apple retira después de macOS 27.
+> 4. `window.prompt` no existe en Electron: antes tiene que estar `h13-mis-proyectos`, que lo reemplaza.
+>
+> En los dos casos, antes de empezar conviene mirar si la web instalable de h14 ya cubre lo que se necesita.
+
 ## Why
 
 El primer lanzamiento depende del notebook del profesor: Docker corriendo, red local, dominio y certificado para poder cargar a la placa. Sirve en la sala, pero no en la casa de un alumno ni en otra sala sin el profesor. Una aplicación que se instala en cada notebook y trae todo adentro quita esas dependencias: sin Docker, sin red, sin HTTPS y sin internet.

@@ -1,5 +1,7 @@
 # Proposal
 
+> **No implementar por ahora** (revisión del 2026-12-24). Si `h12-compilador-navegador` pasa, este change sobra: la web instalable se actualiza sola, y la aplicación usa el actualizador de Electron, que se decide dentro de h10. Si no pasa, vuelve a tener sentido tal como está. Se deja escrito hasta saberlo.
+>
 > Perfil: solo la propuesta. Specs, diseño y tareas se escriben cuando h10 esté implementada y probada en la sala.
 
 ## Why

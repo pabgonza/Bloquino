@@ -12,6 +12,8 @@ context: |
   botón, buzzer pasivo, servo SG90, potenciómetro, HC-SR04, DHT11 en módulo, LED RGB KY-016, LCD 16x2 sin I2C,
   display de 7 segmentos, receptor infrarrojo + control remoto. Sin cuentas, cursos, entregas ni servidor de
   proyectos. Terminado = las 10 sesiones del curso se hacen sin Tinkercad.
+  Meta después del MVP (2026-12-24): web en internet tipo Scratch, con login y proyectos guardados en la nube, y aplicación
+  de escritorio; las dos en Windows y Mac. Orden y motivos en docs/revision-2026-12-24.md.
   Stack: frontend React + Vite + TypeScript + Zustand (frontend/), backend FastAPI + arduino-cli (backend/),
   simulación AVR con avr8js, componentes de @wokwi/elements. Tests con vitest (frontend/src/__tests__).
   Reglas del fork: lo nuevo va en módulos propios (frontend/src/blocks/, etc.); los archivos grandes de Velxio

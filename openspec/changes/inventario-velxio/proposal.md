@@ -56,6 +56,8 @@ Fuera: activar piezas «Futuro» (cada una es su change: `placa-nano`, `placa-me
 
 ## Cuándo empezar
 
+**Actualización 2026-12-24**: la fase 1 está hecha y la fase 2 no bloquea nada. De los 95 MB de la página compilada, el alumno descarga unos 28 al entrar (25,6 son ngspice, que `h14` tiene que evitar o achicar), y ningún archivo pasa el límite de 25 MiB del alojamiento. Lo único que la web pública necesita de esta limpieza (no publicar las páginas de Velxio, quitar su telemetría y sus workflows) lo hace `h14-web-publica`.
+
 La fase 1 puede ir en cualquier momento: solo lee y escribe un documento. La fase 2 conviene antes de h10, porque cada MB que sale de la página baja el instalador y el paquete de actualización. Si h10 va primero, su paquete se achica en la siguiente actualización.
 
 ## Capabilities
