@@ -12,26 +12,15 @@ verdad. Media hora, con la página de alumno (`/editor?alumno`) y el kit al lado
   y Supr lo elimina. Con la simulación corriendo, **clic** sobre un sensor abre
   su panel de valores.
 
-## Pendiente (2026-11-14)
+## La lista de trabajo es el HTML
 
-Lo que falta probar en la placa y en la sala está en
+Qué probar, las marcas y las notas están solo en
 [bloquino-prueba-con-el-kit.html](bloquino-prueba-con-el-kit.html) (abrirlo en
-el navegador): 8 armados y la sala, cada uno con su circuito, sus conexiones y
-su lista de comprobaciones, y la tabla de lo que no hace falta probar. Las
-marcas se guardan en el navegador y «Copiar resultados» las deja listas para
-pegarlas.
-
-| Armado | Ejemplo | Pendiente que cierra |
-| --- | --- | --- |
-| 1 Botones y sonido | 03, 11, `piano` del curso | Rebote; programas de sonido del curso. |
-| 2 Perilla y servo | 05 | Ruido de la perilla; «50.00» en el monitor. |
-| 3 Barrera | 06, `theremin`, `estacionamiento_pito` | Umbral real del sensor. |
-| 4 Colores | 08 | LED RGB del kit: de ánodo común (patita común a 5 V), como el del ejemplo 08. |
-| 5 Pantalla y temperatura | 07 | Pantalla LCD: cableado real; patitas del DHT11. |
-| 6 Control y dígito | 09 | Códigos de las 17 teclas; display: ¿cátodo o ánodo? |
-| 7 Marcador | 10 | Display de 4 dígitos: ¿cátodo o ánodo?, fantasmas. |
-| 8 Dos placas | 13 | Cada placa carga por su puerto. |
-| 9 Sala | — | Firewall (en este notebook no hay regla «Bloquino» y la red figura como Pública) y cargar desde otro equipo por `https://<IP>`. |
+el navegador): cada armado con su circuito, sus conexiones y sus
+comprobaciones, la sala, los arreglos del 2026-12-24 y la página. Las marcas y
+notas se guardan en ese navegador; «Copiar resultados» las deja listas para
+pegarlas. Una comprobación nueva se agrega ahí, no aquí: este archivo guarda lo
+ya probado, las decisiones y material de consulta.
 
 Probado en la placa el 2026-11-14: la rockola (04) con buzzer pasivo, después
 del arreglo de «tocar nota».
@@ -39,15 +28,6 @@ del arreglo de «tocar nota».
 Probado en la placa el 2026-11-15 (Pablo): armados 1 a 4. Del 1 al 3, todo
 bien. En el 4, el LED RGB del kit resultó de ánodo común: de ahí el change
 `led-rgb-anodo-comun`. Quedan del 5 al 9.
-
-Falta mirar en la mesa, de los arreglos del 2026-12-24:
-
-| Qué | Cómo | Qué esperar |
-| --- | --- | --- |
-| Azar | `por siempre`: decir `número al azar entre 1 y 6`, esperar 1. Apretar RESET varias veces y anotar los primeros cinco números. | No es siempre la misma lista. En la simulación sí puede repetirse: su entrada analógica suelta no tiene ruido. |
-| Espera larga | `contar i de 38 a 40`: decir `i`, esperar `i` segundos. | Tarda 38, 39 y 40 segundos. Antes, desde 33 no volvía. |
-| Tildes en la LCD | Con el armado 5: escribir «¡Año 25 °C!». | «Ano 25 °C!», sin símbolos raros. |
-| Servo | Ejemplo 05 sin el cable de 5 V del servo, en la pantalla. | No se mueve, como el real. Al detener e iniciar otra vez no gira sin fin. |
 
 ## Probado sin armar nada (2026-11-13)
 
@@ -123,37 +103,6 @@ la placa real:
 | S7 `estacionamiento_pito` | Pitido de 0,1 s en rojo | Suena casi continuo. |
 | S8 `fiebre` y `fiebre_aviso` | Nota de 1 s en vez de un tono sin fin | Sobre 30 °C suena seguido. |
 | S9 `lampara_humor` | Sin eco el sensor da 400 cm: con la rueda queda rojo, igual que a 5 cm | Sin mano delante, el color. |
-
-## En cualquier momento
-
-- Pasar el mouse por un agujero de la protoboard marca en verde su tira; por
-  un riel, el riel entero. También con la protoboard girada.
-- Agregar varios componentes seguidos: ninguno cae encima de otro ni de la placa.
-- Armar un LED sin resistencia y simular: aparece «Revisa tu circuito», en
-  español y sin códigos raros. Lo mismo con un display de 7 segmentos directo
-  a los pines: pide una resistencia por segmento.
-- Arrastrar bloques, cambiar un menú, escribir un número, botar un bloque.
-- Canciones (Sonido): `empezar canción` con un parpadeo debajo suena y parpadea
-  a la vez; comparar la melodía con el buzzer real y la misma librería.
-- Recargar la página a mitad de un armado: vuelve todo, encuadrado.
-- Varias piezas a la vez, como en Tinkercad: Shift + clic suma o quita; Ctrl+A
-  junta todo; Shift + arrastrar dibuja un rectángulo (también sobre la
-  protoboard). Con el grupo: arrastrar, R, Supr, Ctrl+C y Ctrl+V, y Ctrl+Z
-  deshace cada cosa de una vez. ¿Se entiende el contorno punteado?
-- Varias placas, como en Tinkercad: copiar la placa (Ctrl+C y Ctrl+V) la pega
-  con su programa; «Arduino UNO» en la paleta agrega otra con el parpadeo.
-  Bajo cada placa sale su número y, en Código, un selector arriba elige cuál
-  se programa; Cargar a la placa graba la elegida. Borrar una placa pide
-  confirmar, y Ctrl+Z la devuelve con su programa. Ejemplo:
-  `13-dos-placas.bloquino`. ¿Se entiende cuál se está programando?
-- Mis bloques, como en Scratch: «Crear un bloque» con entradas de número,
-  texto y sí/no; arrastrar una entrada desde el sombrero «definir» deja una
-  copia; clic derecho → «Editar». Ejemplo: `14-mis-bloques.bloquino` en el
-  LED RGB del kit. ¿Se entiende que el «definir» no corre solo? ¿Sirve para
-  la sesión 9 (`color (r) (g) (b)`)?
-- `esperar … segundos o hasta que`: ejemplo `15-latido.bloquino` con el LED,
-  el botón y el buzzer del kit. Tres pulsaciones y la alarma suena al tiro,
-  sin esperar a que termine el latido. ¿Se entiende el «o hasta que»?
 
 ## Decisiones tomadas
 

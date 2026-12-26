@@ -56,17 +56,18 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 <body>
 <main>
 <h1>Prueba en la placa</h1>
-<p class="sub">Solo lo que el simulador no puede decir: rebote de botones, sonido, ruido de sensores, patitas y polaridad de las piezas del kit, y la red de la sala. La lógica de un programa corre igual en la placa (es el mismo <code>.hex</code>). Actualizado el 2026-11-14.</p>
+<p class="sub">Solo lo que el simulador no puede decir: rebote de botones, sonido, ruido de sensores, patitas y polaridad de las piezas del kit, y la red de la sala. La lógica de un programa corre igual en la placa (es el mismo <code>.hex</code>). Actualizado el 2026-12-26.</p>
 <div id="avance"></div>
 <nav>
   <a href="#p1">1 Botones y sonido</a><a href="#p2">2 Perilla y servo</a><a href="#p3">3 Barrera</a>
   <a href="#p4">4 Colores</a><a href="#p5">5 Pantalla y temperatura</a><a href="#p6">6 Control y dígito</a>
   <a href="#p7">7 Marcador</a><a href="#p8">8 Dos placas</a><a href="#p9">9 Sala</a>
+  <a href="#arreglos">10 Arreglos del 24-dic</a><a href="#pagina">11 La página</a>
   <a href="#no">No hace falta</a><a href="#res">Resultados</a>
 </nav>
 
 <section id="plan">
-<h2>Plan: 8 armados y la sala</h2>
+<h2>Plan: 8 armados, la sala, los arreglos y la página</h2>
 <table>
 <tr><th>#</th><th>Armado</th><th>Se carga</th><th>Qué decide</th><th>Deja innecesario</th></tr>
 <tr><td>1</td><td>Botones y sonido</td><td>03, 11, piano del curso</td><td>Rebote, notas seguidas</td><td>01, 02, 04 (ya probada), 15, sirena</td></tr>
@@ -78,12 +79,14 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 <tr><td>7</td><td>Marcador</td><td>10</td><td>Display de 4 dígitos: fantasmas, brillo, <b>¿cátodo o ánodo?</b></td><td>—</td></tr>
 <tr><td>8</td><td>Dos placas</td><td>13</td><td>Cada placa a su puerto</td><td>—</td></tr>
 <tr><td>9</td><td>Sala</td><td>—</td><td><b>Firewall</b>, <b>cargar desde otro equipo</b></td><td>—</td></tr>
+<tr><td>10</td><td>Arreglos del 24-dic</td><td><code>azar</code>, <code>espera-larga</code>, <code>tildes-lcd</code></td><td>Azar en cada arranque, esperas de más de 32 s, tildes en la LCD</td><td>—</td></tr>
+<tr><td>11</td><td>La página</td><td>—</td><td>Avisos nuevos y uso general, sin placa</td><td>—</td></tr>
 </table>
-<p class="sub" style="margin-top:8px">En negrita, lo que estaba pendiente desde el 13-nov. <b>Probados el 15-nov: 1, 2, 3 y 4.</b> Orden sugerido para lo que queda: 6, 5, 7, 9; después 8.</p>
+<p class="sub" style="margin-top:8px">En negrita, lo que estaba pendiente desde el 13-nov. <b>Probados el 15-nov: 1, 2, 3 y 4.</b> Orden sugerido para lo que queda: 10 (azar y espera, solo la placa), 5 con <code>tildes-lcd</code>, 6, 7, 9; después 8. El 11, en cualquier momento.</p>
 
 <h3>Antes de empezar</h3>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>Sala al día con el último cambio («tocar nota»): <code>.\scripts\sala.ps1 --build</code>, y abrir <code>http://localhost</code> en Chrome.</span></label></li>
+  <li><label><input type="checkbox"><span>La sala ya tiene los arreglos (reconstruida el 26-dic). Con Docker Desktop abierto, entrar a <code>http://localhost</code> en Chrome.</span></label></li>
   <li><label><input type="checkbox"><span>Buzzer <b>pasivo</b> (el que no pita solo con 5V). Monitor serie en «Nueva línea».</span></label></li>
 </ul>
 <p class="sub" style="margin:8px 0 0">Cada ejemplo: botón «Abrir» → <code>repo\frontend\public\ejemplos\NN-….bloquino</code> → «Cargar a la placa». Los pines de cada tabla son los del programa: no cambiar bloques. Rojo = 5V, negro = GND.</p>
@@ -313,6 +316,57 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 <textarea class="nota" placeholder="Notas de la sala"></textarea>
 </section>
 
+<section id="arreglos" data-prueba>
+<h2><span class="n">10</span>Arreglos del 24-dic <span class="chip decide">nuevo</span></h2>
+<p class="sub">Lo que cambió con los arreglos y solo se ve con la placa. Los programas están en <code>repo\docs\pruebas-placa\</code>: botón «Abrir» y «Cargar a la placa».</p>
+<h3><code>azar.bloquino</code> · solo la placa, monitor serie abierto</h3>
+<ul class="lista">
+  <li><label><input type="checkbox"><span>Dice un número del 1 al 6 cada segundo.</span></label></li>
+  <li><label><input type="checkbox"><span>Apretar RESET cinco veces y anotar los primeros cinco números de cada vez: no es siempre la misma lista. (En la simulación sí puede repetirse.)</span></label></li>
+</ul>
+<h3><code>espera-larga.bloquino</code> · solo la placa, con cronómetro (2 minutos)</h3>
+<ul class="lista">
+  <li><label><input type="checkbox"><span>Dice 38; a los 38 s, 39; a los 39 s, 40; a los 40 s, «fin». Antes se quedaba pegado en el 38.</span></label></li>
+</ul>
+<h3><code>tildes-lcd.bloquino</code> · con el armado 5 (la LCD)</h3>
+<ul class="lista">
+  <li><label><input type="checkbox"><span>Arriba «Ano 25 °C!» y abajo «nandu, cafe», sin símbolos raros. El «°» sale como un circulito.</span></label></li>
+</ul>
+<h3>Servo · en la pantalla, con <a href="#p2">05-perilla-magica</a></h3>
+<ul class="lista">
+  <li><label><input type="checkbox"><span>Mover la perilla, detener e iniciar varias veces: el servo nunca da vueltas sin fin.</span></label></li>
+  <li><label><input type="checkbox"><span>Borrar el cable de 5V del servo y simular: no se mueve, igual que el de verdad.</span></label></li>
+</ul>
+<textarea class="nota" placeholder="Notas de los arreglos: qué programa, qué esperabas y qué pasó"></textarea>
+</section>
+
+<section id="pagina" data-prueba>
+<h2><span class="n">11</span>La página <span class="chip">sin placa</span></h2>
+<p class="sub">Para ir marcando en cualquier momento, mientras se arma otra cosa.</p>
+<h3>Nuevo del 24-dic</h3>
+<ul class="lista">
+  <li><label><input type="checkbox"><span>Servo en el pin 9 y brillo del LED en el 10: el bloque muestra un triángulo y, con un clic, dice qué pines sirven.</span></label></li>
+  <li><label><input type="checkbox"><span>El mismo proyecto en dos pestañas: al cambiar algo en una, la otra avisa que ya no guarda y ofrece ver la otra versión.</span></label></li>
+  <li><label><input type="checkbox"><span>Apretar «Iniciar simulación» muchas veces seguidas: arranca una sola vez.</span></label></li>
+  <li><label><input type="checkbox"><span>Con el contenedor apagado (<code>docker stop bloquino</code>; después, <code>docker start bloquino</code>) y la página ya abierta, cambiar el programa e iniciar: dice «Sin conexión», no que el programa está malo.</span></label></li>
+  <li><label><input type="checkbox"><span>Bloque del LED RGB recién sacado de la paleta: sale en los pines 6, 5 y 3, como en las slides.</span></label></li>
+</ul>
+<h3>Armar y programar</h3>
+<ul class="lista">
+  <li><label><input type="checkbox"><span>Pasar el mouse por un agujero de la protoboard marca su tira; por un riel, el riel entero. También con la protoboard girada.</span></label></li>
+  <li><label><input type="checkbox"><span>Agregar varios componentes seguidos: ninguno cae encima de otro ni de la placa.</span></label></li>
+  <li><label><input type="checkbox"><span>LED sin resistencia y simular: aparece «Revisa tu circuito», en español. Lo mismo con un display de 7 segmentos o un LED RGB directo a los pines.</span></label></li>
+  <li><label><input type="checkbox"><span>Arrastrar bloques, cambiar un menú, escribir un número y botar un bloque.</span></label></li>
+  <li><label><input type="checkbox"><span><code>empezar canción</code> con un parpadeo debajo: suena y parpadea a la vez.</span></label></li>
+  <li><label><input type="checkbox"><span>Recargar la página a mitad de un armado: vuelve todo, encuadrado.</span></label></li>
+  <li><label><input type="checkbox"><span>Varias piezas a la vez (Shift + clic, Ctrl+A, Shift + arrastrar): mover, girar con R, borrar, copiar, pegar y Ctrl+Z. ¿Se entiende el contorno punteado?</span></label></li>
+  <li><label><input type="checkbox"><span>Copiar y pegar la placa: la copia trae su programa, y borrarla pide confirmar.</span></label></li>
+  <li><label><input type="checkbox"><span>Mis bloques (ejemplo 14): ¿se entiende que el «definir» no corre solo?</span></label></li>
+  <li><label><input type="checkbox"><span><code>esperar … segundos o hasta que</code> (ejemplo 15): tres pulsaciones y la alarma suena al tiro. ¿Se entiende el «o hasta que»?</span></label></li>
+</ul>
+<textarea class="nota" placeholder="Notas de la página"></textarea>
+</section>
+
 <section id="no">
 <h2>No hace falta probar</h2>
 <table>
@@ -359,7 +413,7 @@ document.getElementById('copiar').onclick = () => {
   const texto = pruebas.filter((s) => s.querySelector('input')).map((s) => {
     const lineas = [...s.querySelectorAll('input[type=checkbox]')].map((c) => (c.checked ? '[x] ' : '[ ] ') + c.nextElementSibling.textContent);
     const nota = s.querySelector('textarea.nota');
-    return '## ' + s.querySelector('h2').textContent.trim().replace(/\s+/g, ' ').replace(/^(\d)/, '$1. ') + '\n' + lineas.join('\n') + (nota && nota.value ? '\nNotas: ' + nota.value : '');
+    return '## ' + s.querySelector('h2').textContent.trim().replace(/\s+/g, ' ').replace(/^(\d+)/, '$1. ') + '\n' + lineas.join('\n') + (nota && nota.value ? '\nNotas: ' + nota.value : '');
   }).join('\n\n');
   const salida = document.getElementById('salida');
   salida.style.display = 'block';

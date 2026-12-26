@@ -1,0 +1,32 @@
+{
+  "format": "velxio-project",
+  "version": 1,
+  "exportedAt": "",
+  "name": "espera-larga",
+  "boards": [
+    {
+      "id": "arduino-uno",
+      "boardKind": "arduino-uno",
+      "x": 50,
+      "y": 50,
+      "activeFileGroupId": "group-arduino-uno",
+      "languageMode": "arduino",
+      "serialBaudRate": 0
+    }
+  ],
+  "fileGroups": {
+    "group-arduino-uno": [
+      {
+        "name": "sketch.ino",
+        "content": "// Generado desde bloques\nvoid setup() {\n  Serial.begin(9600);\n  for (int i = 38; i <= 40; i++) {\n    Serial.println(i);\n    delay(i * 1000L);\n  }\n  Serial.println(\"fin\");\n}\n\nvoid loop() {\n}\n"
+      },
+      {
+        "name": "bloques.json",
+        "content": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"ab_al_iniciar\",\"id\":\"uts`77C:;WS+$s{(zBk2\",\"x\":40,\"y\":40,\"next\":{\"block\":{\"type\":\"ab_contar\",\"id\":\"f]OvAS*$meGmIZ:x)scU\",\"fields\":{\"VAR\":{\"id\":\"i\"}},\"inputs\":{\"DESDE\":{\"block\":{\"type\":\"math_number\",\"id\":\"y)2}px0Wf8-Kw5BFQ[11\",\"fields\":{\"NUM\":38}}},\"HASTA\":{\"block\":{\"type\":\"math_number\",\"id\":\"~#0:Fsjr1arv`+cj~RlV\",\"fields\":{\"NUM\":40}}},\"DO\":{\"block\":{\"type\":\"ab_decir\",\"id\":\"RqjX7D1EjBeoBY|%P|]/\",\"inputs\":{\"VALOR\":{\"block\":{\"type\":\"variables_get\",\"id\":\"Y`7sXxFeW%xH=U`bY1aP\",\"fields\":{\"VAR\":{\"id\":\"i\"}}}}},\"next\":{\"block\":{\"type\":\"ab_esperar\",\"id\":\"z5Qm(re]0cVvlnd}3u,#\",\"inputs\":{\"S\":{\"block\":{\"type\":\"variables_get\",\"id\":\"6Du4bQPwa^06oZ^[Z]F`\",\"fields\":{\"VAR\":{\"id\":\"i\"}}}}}}}}}},\"next\":{\"block\":{\"type\":\"ab_decir\",\"id\":\"@qd.t|G9UEqVJGyA^@WQ\",\"inputs\":{\"VALOR\":{\"block\":{\"type\":\"text\",\"id\":\"Mh8r]b_8ujt{.AJ_,dTI\",\"fields\":{\"TEXT\":\"fin\"}}}}}}}}}]},\"variables\":[{\"name\":\"i\",\"id\":\"i\"}]}"
+      }
+    ]
+  },
+  "components": [],
+  "wires": [],
+  "activeBoardId": "arduino-uno"
+}
