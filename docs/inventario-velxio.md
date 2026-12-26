@@ -72,7 +72,7 @@ Dentro de los grupos 4 y 15 hay archivos que Bloquino usa y se quedan aunque el 
 El editor de la pestaña Código, en la página de alumno y en modo profe. `scripts/copy-monaco.mjs` copia `monaco-editor/min/vs` entero a `public/monaco/` al instalar (17,3 MB en la página). Bloquino solo resalta C++. Copiar solo el núcleo y el lenguaje `cpp` bajaría varios MB sin cambiar nada visible. No es borrar Velxio: sería un change propio.
 
 ### 4. Simulación eléctrica — Futuro
-`simulation/spice/` (38 archivos alcanzables), `public/wasm/ngspice-interactive/` (24 MB de WASM, se carga solo al activar el modo eléctrico), `components/components-instruments/` (voltímetro, amperímetro), `components/analog-ui/`, `useElectricalStore.ts`, `test/test_circuit/`, `docs/wiki/circuit-emulation.md`.
+`simulation/spice/` (38 archivos alcanzables), `public/wasm/ngspice-interactive/` (24 MB de WASM; corrección 2026-12-24: se descarga siempre al abrir la página, también en modo alumno), `components/components-instruments/` (voltímetro, amperímetro), `components/analog-ui/`, `useElectricalStore.ts`, `test/test_circuit/`, `docs/wiki/circuit-emulation.md`.
 
 - **Funciona** (ver la prueba): batería, fuente, generador de señales, voltímetro y amperímetro.
 - **Lo usan** `useSimulatorStore.ts`, `SimulatorCanvas.tsx`, `EditorToolbar.tsx`, `PinManager.ts`, `parts/BasicParts.ts`, `verify/` y otros 12 archivos del núcleo. No se puede sacar sin tocarlos.
@@ -161,7 +161,7 @@ Además: `backend/app/mcp/` (servidor MCP de Velxio), `database/`, `models/`, `s
 
 ## Qué falta decidir (además de la columna Destino)
 
-1. **Simulación eléctrica en la página**: dejarla como hoy (24 MB en cada paquete de h10) o cargarla solo cuando se activa.
+1. **Simulación eléctrica en la página**: dejarla como hoy (se descarga siempre, 25,6 MB) o cargarla solo cuando el circuito la necesita. Se ve en `h14-web-publica`.
 2. **ESP32**: «Sale» (QEMU es un proyecto aparte) o «Futuro» solo como placa real.
 3. **Ejemplos analógicos**: guardarlos como `.bloquino` antes de borrar la galería.
 4. **Idiomas**: solo `es`, o `es` y `en`.
