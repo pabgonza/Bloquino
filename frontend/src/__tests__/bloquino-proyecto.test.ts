@@ -4,10 +4,13 @@
  * y archivo .bloquino, contra los escenarios de openspec (proyecto/autosave-local
  * y proyecto/archivo).
  */
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ARCHIVO_BLOQUES, BLOQUES_INICIALES, esTexto, marcarTexto } from '../blocks/archivo';
 import {
   abrir,
+  apartado,
   autoguardar,
   descargar,
   descartar,
@@ -16,6 +19,7 @@ import {
 } from '../bloquino/proyecto';
 import { useEditorStore } from '../store/useEditorStore';
 import { useSimulatorStore } from '../store/useSimulatorStore';
+import { ComponentRegistry } from '../services/ComponentRegistry';
 import { buildVlxPayload, parseVlxFile } from '../utils/vlxFile';
 
 const CLAVE = 'bloquino-proyecto';
@@ -42,6 +46,14 @@ const archivo = (contenido: unknown, nombre = 'proyecto.bloquino') =>
   new File([typeof contenido === 'string' ? contenido : JSON.stringify(contenido)], nombre);
 const salir = () => window.dispatchEvent(new Event('pagehide'));
 
+// Los nombres de las piezas llegan por la red apenas se importa la página:
+// aquí, del mismo archivo.
+await vi.hoisted(async () => {
+  const { readFileSync } = await import('node:fs');
+  const json = readFileSync(`${process.cwd()}/public/components-metadata.json`);
+  globalThis.fetch = async () => new Response(json);
+});
+const PUBLICO = path.resolve(__dirname, '../../public');
 beforeEach(() => {
   localStorage.clear();
   cargar(INICIAL);
@@ -102,6 +114,66 @@ describe('guardado automático', () => {
     expect(estados.at(-1)).toBe('error');
   });
 
+  it('con cambios sin parar, igual guarda en el plazo', () => {
+    for (let i = 0; i < 30; i++) {
+      agregarLed();
+      useSimulatorStore.setState((s) => ({ wires: [...s.wires], components: s.components.map((c) => ({ ...c, x: i })) }));
+      vi.advanceTimersByTime(100);
+    }
+    expect(estados.filter((e) => e === 'guardado').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('con el monitor serie sin parar, guarda el cambio y no serializa en cada carácter', () => {
+    const fechas = vi.spyOn(Date.prototype, 'toISOString'); // una por cada foto del proyecto
+    const escribir = () =>
+      useSimulatorStore.setState((s) => ({ boards: s.boards.map((b) => ({ ...b, serialOutput: b.serialOutput + 'x' })) }));
+    for (let i = 0; i < 500; i++) escribir();
+    expect(fechas).not.toHaveBeenCalled();
+    agregarLed();
+    for (let i = 0; i < 15; i++) {
+      escribir();
+      vi.advanceTimersByTime(100);
+    }
+    expect(estados).toEqual(['guardando', 'guardado']);
+  });
+
+  it('dos pestañas: la atrasada avisa y no guarda', () => {
+    agregarLed();
+    vi.advanceTimersByTime(1000);
+    // Otra pestaña abrió el mismo proyecto y guardó encima.
+    const ajeno = JSON.stringify({ ...JSON.parse(localStorage.getItem(CLAVE)!), name: 'otra', revision: 'otra' });
+    localStorage.setItem(CLAVE, ajeno);
+    useSimulatorStore.setState({ components: [] });
+    vi.advanceTimersByTime(1000);
+    expect(estados.at(-1)).toBe('otraPestana');
+    agregarLed();
+    vi.advanceTimersByTime(3000);
+    salir();
+    expect(localStorage.getItem(CLAVE)).toBe(ajeno);
+  });
+
+  it('dos pestañas: lo que cambia y vuelve a quedar igual no se escribe', () => {
+    agregarLed();
+    vi.advanceTimersByTime(1000);
+    const antes = localStorage.getItem(CLAVE);
+    const { components } = useSimulatorStore.getState();
+    useSimulatorStore.setState({ components: [] });
+    useSimulatorStore.setState({ components });
+    vi.advanceTimersByTime(1000);
+    expect(localStorage.getItem(CLAVE)).toBe(antes);
+    expect(estados.at(-1)).toBe('guardado');
+  });
+
+  it('dos pestañas: se entera apenas guarda la otra', () => {
+    agregarLed();
+    vi.advanceTimersByTime(1000);
+    const propio = localStorage.getItem(CLAVE)!;
+    window.dispatchEvent(new StorageEvent('storage', { key: CLAVE, newValue: propio }));
+    expect(estados.at(-1)).toBe('guardado');
+    window.dispatchEvent(new StorageEvent('storage', { key: CLAVE, newValue: '{"revision":"otra"}' }));
+    expect(estados.at(-1)).toBe('otraPestana');
+  });
+
   it('tras descartar el proyecto, salir no vuelve a guardarlo', () => {
     agregarLed();
     vi.advanceTimersByTime(1000);
@@ -149,7 +221,15 @@ describe('restaurar al abrir', () => {
     ['otro JSON', '{"hola":1}'],
   ])('con %s guardado abre el proyecto inicial', async (_caso, guardado) => {
     localStorage.setItem(CLAVE, guardado);
-    await expect(restaurar()).resolves.toBeUndefined();
+    await expect(restaurar()).resolves.toBe(true);
+    // Lo ilegible queda aparte: seguir trabajando no lo pisa.
+    expect(apartado()).toBe(guardado);
+    const parar = autoguardar(() => {});
+    agregarLed();
+    parar();
+    expect(apartado()).toBe(guardado);
+    expect(localStorage.getItem(CLAVE)).toContain('led-prueba');
+    useSimulatorStore.setState({ components: [] });
     expect(useSimulatorStore.getState().boards.map((b) => b.boardKind)).toEqual(['arduino-uno']);
     expect(useSimulatorStore.getState().components).toEqual([]);
     expect(esTexto(archivoDe(ARCHIVO_BLOQUES).content)).toBe(false);
@@ -159,7 +239,7 @@ describe('restaurar al abrir', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('bloqueado');
     });
-    await expect(restaurar()).resolves.toBeUndefined();
+    await expect(restaurar()).resolves.toBe(true);
     expect(useSimulatorStore.getState().boards).toHaveLength(1);
   });
 });
@@ -183,6 +263,54 @@ describe('archivo de proyecto', () => {
     await expect(abrir(archivo({ ...base, boards: [esp32] }, 'otro.vlx'))).rejects.toThrow('Arduino UNO');
     await expect(abrir(archivo({ ...base, boards: [base.boards[0], esp32] }))).rejects.toThrow('Arduino UNO');
     expect(proyecto()).toEqual(antes);
+  });
+
+  describe('lo dañado se rechaza sin tocar el proyecto en curso', () => {
+    const base = () => JSON.parse(INICIAL);
+    const conBloques = (contenido: unknown) => {
+      const p = base();
+      p.fileGroups[GRUPO].push({ name: ARCHIVO_BLOQUES, content: typeof contenido === 'string' ? contenido : JSON.stringify(contenido) });
+      return p;
+    };
+    const suelto = (b: object) => conBloques({ blocks: { blocks: [b] } });
+    const led = { id: 'l', metadataId: 'led', x: 1, y: 1, properties: {} };
+    const extremo = { componentId: 'l', pinName: 'A', x: 0, y: 0 };
+    it.each([
+      ['pieza sin propiedades', () => ({ ...base(), components: [{ ...led, properties: undefined }] }), 'dañado'],
+      ['pieza sin posición', () => ({ ...base(), components: [{ ...led, x: null }] }), 'dañado'],
+      ['piezas con el mismo id', () => ({ ...base(), components: [led, led] }), 'dañado'],
+      ['cable sin extremos', () => ({ ...base(), wires: [{}] }), 'dañado'],
+      ['cable con puntos rotos', () => ({ ...base(), wires: [{ id: 'w', start: extremo, end: extremo, waypoints: [null] }] }), 'dañado'],
+      ['placa sin archivos', () => ({ ...base(), boards: [{ id: 'arduino-uno', boardKind: 'arduino-uno', x: 0, y: 0 }] }), 'dañado'],
+      ['archivo sin contenido', () => ({ ...base(), fileGroups: { [GRUPO]: [{ name: 'sketch.ino' }] } }), 'dañado'],
+      ['bloques que no son JSON', () => conBloques('{ roto'), 'dañado'],
+      ['bloques sin forma', () => suelto({ type: 'ab_esperar', inputs: { S: { block: { type: 7 } } } }), 'dañado|nuevo'],
+      ['pieza desconocida', () => ({ ...base(), components: [{ ...led, metadataId: 'robot' }] }), 'más nuevo'],
+      ['bloque desconocido', () => suelto({ type: 'ab_teletransportar' }), 'más nuevo'],
+      ['bloque desconocido dentro de otro', () =>
+        suelto({ type: 'ab_por_siempre', inputs: { DO: { block: { type: 'ab_esperar', next: { block: { type: 'ab_volar' } } } } } }), 'más nuevo'],
+      ['formato mayor', () => ({ ...base(), version: 2 }), 'más nuevo'],
+    ])('%s', async (_caso, hacer, mensaje) => {
+      agregarLed();
+      const antes = proyecto();
+      await expect(abrir(archivo(hacer()))).rejects.toThrow(new RegExp(mensaje));
+      expect(proyecto()).toEqual(antes);
+      await abrir(archivo(INICIAL)); // uno sano abre a continuación
+      expect(tieneLed()).toBe(false);
+    });
+  });
+
+  it('sin conexión no aparta el proyecto ni lo llama más nuevo', async () => {
+    localStorage.setItem(CLAVE, INICIAL);
+    vi.spyOn(ComponentRegistry.getInstance(), 'isLoaded', 'get').mockReturnValue(false);
+    await expect(restaurar()).resolves.toBe(false);
+    expect(localStorage.getItem(CLAVE)).toBe(INICIAL);
+    expect(apartado()).toBeNull();
+  });
+
+  const EJEMPLOS = path.join(PUBLICO, 'ejemplos');
+  it.each(readdirSync(EJEMPLOS).filter((n) => n.endsWith('.bloquino')))('%s abre', async (nombre) => {
+    await expect(abrir(archivo(readFileSync(path.join(EJEMPLOS, nombre), 'utf8')))).resolves.toBeUndefined();
   });
 
   it('un proyecto sin placas abre sin placas', async () => {

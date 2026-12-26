@@ -176,6 +176,55 @@
   font-size: 12px;
   white-space: pre-wrap;
 }
+.bq-aviso {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 31;
+  width: min(480px, calc(100% - 24px));
+  padding: 10px 12px;
+  background: #fff8e1;
+  border: 2px solid #e0a800;
+  border-radius: 8px;
+  transform: translateX(-50%);
+}
+.bq-aviso p {
+  margin: 0 0 8px;
+}
+.bq-aviso button {
+  margin-right: 8px;
+}
+.bq-rescate {
+  max-width: 560px;
+  margin: 12vh auto 0;
+  padding: 24px;
+  color: #1c2733;
+  background: #fff;
+  border: 2px solid #1565c0;
+  border-radius: 12px;
+}
+.bq-rescate h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.bq-rescate .bq-boton {
+  margin: 8px 8px 0 0;
+  border: 1px solid #1565c0;
+}
+.bq-lento {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 20;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: #5c4400;
+  background: #fff6d6;
+  border: 1px solid #e0b93a;
+  border-radius: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
 .bq-serie-real {
   margin-left: 8px;
   padding: 1px 8px;

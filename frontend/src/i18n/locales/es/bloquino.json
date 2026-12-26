@@ -21,6 +21,7 @@
       "sinHttps": "Desde esta dirección no se puede cargar a la placa. Descarga tu proyecto y ábrelo en la dirección segura:",
       "sinElegir": "No elegiste ninguna placa. Conecta el cable USB, pulsa Cargar a la placa y elige tu Arduino en la lista.",
       "ocupada": "La placa está ocupada por otro programa. Cierra el Arduino IDE o la otra pestaña que la esté usando y vuelve a cargar.",
+      "sinServidor": "No hay conexión con Bloquino. Espera un momento y prueba de nuevo; si sigue igual, avísale a tu profesor.",
       "noCompila": "El programa tiene un error y no se pudo preparar.",
       "sinRespuesta": "La placa no responde. Revisa que el cable USB esté bien puesto y que sea un Arduino UNO, y vuelve a cargar.",
       "otraPlaca": "Esa placa no es un Arduino UNO.",
@@ -29,6 +30,9 @@
     "placaReal": "placa real"
   },
   "errorCompilar": "El programa no se pudo compilar",
+  "sinConexion": "Sin conexión",
+  "sinServidor": "No hay conexión con Bloquino. Espera un momento y prueba de nuevo; si sigue igual, avísale a tu profesor.",
+  "simulacionLenta": "Tu computador va lento: la simulación avanza más despacio y las esperas durarán más.",
   "cerrar": "Cerrar",
   "nuevo": "Nuevo",
   "abrir": "Abrir",
@@ -37,8 +41,33 @@
   "avisoAbrir": "El proyecto que abras reemplazará al actual. ¿Quieres continuar?",
   "nombreArchivo": "Nombre del proyecto:",
   "nombrePorDefecto": "mi-proyecto",
-  "archivoInvalido": "Ese archivo no es un proyecto de Bloquino.",
-  "archivoOtraPlaca": "Ese proyecto no es para un Arduino UNO.",
+  "noSeAbre": {
+    "ajeno": "Ese archivo no es un proyecto de Bloquino.",
+    "danado": "Ese proyecto está dañado y no se puede abrir. Tu proyecto actual sigue igual.",
+    "masNuevo": "Ese proyecto se hizo con un Bloquino más nuevo. Actualiza Bloquino para abrirlo. Tu proyecto actual sigue igual.",
+    "otraPlaca": "Ese proyecto no es para un Arduino UNO.",
+    "sinConexion": "No hay conexión con Bloquino. Espera un momento y prueba de nuevo."
+  },
+  "nombreRescate": "copia-de-mi-proyecto",
+  "aparte": {
+    "texto": "No pudimos abrir tu proyecto anterior, así que empiezas con uno nuevo. Guardamos una copia: descárgala y muéstrasela a tu profesor.",
+    "descargar": "Descargar la copia",
+    "olvidar": "Borrar la copia",
+    "avisoOlvidar": "Se borrará la copia del proyecto que no se pudo abrir. ¿Quieres continuar?"
+  },
+  "otraPestana": {
+    "texto": "Este proyecto cambió en otra pestaña. Lo que hagas aquí ya no se guarda solo.",
+    "traer": "Ver la otra versión",
+    "descargar": "Descargar esta"
+  },
+  "rescate": {
+    "titulo": "Algo falló en la página",
+    "texto": "Descarga una copia de tu proyecto y después recarga. Si vuelve a fallar, empieza uno nuevo: tu copia sirve para que tu profesor lo recupere.",
+    "sinConexion": "No llegaron todas las partes de la página. Tu proyecto sigue guardado: revisa la conexión y recarga.",
+    "descargar": "Descargar una copia",
+    "recargar": "Recargar",
+    "empezar": "Empezar de nuevo"
+  },
   "sinPlacas": "No hay placas en el circuito: agrega un Arduino UNO desde la paleta.",
   "elegirPlaca": "Placa que programas",
   "avisoBorrarPlaca": "Vas a borrar una placa y su programa. Si quieres conservarlo, cancela y descarga el proyecto. ¿Seguro?",
@@ -46,7 +75,8 @@
   "guardado": {
     "guardado": "Guardado",
     "guardando": "Guardando…",
-    "error": "Sin guardar: descarga tu proyecto"
+    "error": "Sin guardar: descarga tu proyecto",
+    "otraPestana": "Sin guardar: abierto en otra pestaña"
   },
   "componentes": "Componentes",
   "buscar": "Buscar",

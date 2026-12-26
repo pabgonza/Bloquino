@@ -3,6 +3,7 @@ import axios from 'axios';
 import { getApiBase } from '../lib/apiBase';
 import type { ESP32BoardOptions, SpiffsFile } from '../types/boardOptions';
 import { implicitBoardOptions } from '../types/boardOptions';
+import textos from '../i18n/locales/es/bloquino.json'; // Bloquino
 
 export interface SketchFile {
   name: string;
@@ -150,6 +151,7 @@ export type CompileProgress = (info: CompileProgressInfo) => void;
 // new to show, and a deep queue means many clients polling at once — exactly
 // when the server can least afford the extra requests.
 const POLL_INTERVAL_MS = 2000;
+const SIN_RESPUESTA_MAX_MS = 15_000; // Bloquino
 const QUEUED_POLL_INTERVAL_MS = 3000;
 
 // Two budgets, and NEITHER of them charges queue time. A build that has STARTED
@@ -209,7 +211,7 @@ export function isServerStarting(status: number | undefined): boolean {
 }
 
 const SERVER_STARTING_RETRY_MS = 5000;
-const SERVER_STARTING_MAX_MS = 90_000;
+const SERVER_STARTING_MAX_MS = 20_000; // Bloquino: eran 90 s; el de la sala arranca en segundos
 
 /** Fill in the queue fields for a backend that predates them (self-hosted OSS
  *  running an older image behind a newer frontend). */
@@ -353,14 +355,14 @@ export async function compileCode(
         continue;
       }
       console.error('Compilation request failed:', error);
+      // Bloquino: un 5xx sin JSON lo contesta el proxy, no el compilador.
+      if (status >= 500 && typeof error.response.data !== 'object') throw new Error(textos.sinServidor);
       // Server returned a structured error (422, 500, ...) — surface as a
       // failed CompileResult so the editor can show stderr/error.
       return compileResultFromErrorBody(error.response.data);
     }
     console.error('Compilation request failed:', error);
-    throw error instanceof Error
-      ? error
-      : new Error('No response from server. Is the backend running?');
+    throw new Error(textos.sinServidor); // Bloquino: sin respuesta, no es culpa del programa
   }
   }
 
@@ -372,6 +374,7 @@ export async function compileCode(
   // budgets so waiting for a slot can never time a build out.
   let queuedMs = 0;
   let lastPollAt = Date.now();
+  let sinRespuestaDesde: number | null = null; // Bloquino
   // Initial small delay so we don't hit /status before the background task
   // has even moved past 'pending'.
   await sleep(500);
@@ -398,12 +401,17 @@ export async function compileCode(
         { withCredentials: true, timeout: 30000 },
       );
       status = resp.data;
+      sinRespuestaDesde = null;
     } catch (error) {
       // Transient poll error — log, wait, retry. Only abort on 404 (job
       // expired or never existed).
       if (axios.isAxiosError(error) && error.response?.status === 404) {
-        throw new Error(`Compile job ${jobId} not found (server may have restarted)`);
+        console.warn(`Compile job ${jobId} not found (server may have restarted)`);
+        throw new Error(textos.sinServidor); // Bloquino
       }
+      // Bloquino: una consulta que falla se repite, pero no para siempre.
+      sinRespuestaDesde ??= Date.now();
+      if (Date.now() - sinRespuestaDesde > SIN_RESPUESTA_MAX_MS) throw new Error(textos.sinServidor);
       console.warn('[compile] status poll error, retrying:', error);
       await sleep(POLL_INTERVAL_MS);
       continue;

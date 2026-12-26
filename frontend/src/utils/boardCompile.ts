@@ -105,6 +105,7 @@ export async function compileBoardForFlash(
     return { ok: false, error: `No FQBN for board kind: ${board.boardKind}`, elapsedMs: 0 };
   }
   const files = collectSketchFilesForBoard(board);
+  const sourceHash = currentSourceFingerprint(board); // Bloquino: lo que se envía
   onLine(`$ compile ${fqbn} (${files.map((f) => f.name).join(', ')})`);
   let streamed = 0;
   try {
@@ -139,7 +140,7 @@ export async function compileBoardForFlash(
     const uf2 = result.uf2_content ?? null;
     if (opts.record !== false) {
       const sim = useSimulatorStore.getState();
-      sim.compileBoardProgram(board.id, program, { uf2 });
+      sim.compileBoardProgram(board.id, program, { uf2, sourceHash });
       if (result.has_wifi !== undefined) sim.updateBoard(board.id, { hasWifi: result.has_wifi });
     }
     return { ok: true, program, uf2, elapsedMs };

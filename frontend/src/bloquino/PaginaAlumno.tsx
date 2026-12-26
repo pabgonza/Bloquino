@@ -7,28 +7,33 @@ import { EditorToolbar } from '../components/editor/EditorToolbar';
 import { CompileProgressCard } from '../components/editor/CompileProgressCard';
 import { runEditorCommand } from '../lib/editorCommands';
 import { startSimulation } from '../simulation/spice/start';
-import { useSimulatorStore } from '../store/useSimulatorStore';
+import { getBoardSimulator, useSimulatorStore } from '../store/useSimulatorStore';
 import { useCompileLogsStore } from '../store/useCompileLogsStore';
 import textos from '../i18n/locales/es/bloquino.json';
 import { cargarALaPlaca, useCarga } from './flash/cargar';
+import { useOcupado } from './ocupado';
 import { PaletaComponentes } from './PaletaComponentes';
 import { PanelPrograma } from './PanelPrograma';
 import { numerar } from './placas';
 import {
   abrir,
+  apartado,
   autoguardar,
   descargar,
   descartar,
   nombreProyecto,
+  olvidarApartado,
   restaurar,
   type Guardado,
 } from './proyecto';
+import { PantallaRescate } from './Rescate';
 import { resaltarTiras } from './tiras';
 import './alumno.css';
 
 const VELXIO = 'https://github.com/davidmonterocrespo24/velxio';
 const FUENTE = 'https://github.com/pabgonza/Bloquino';
 const ANCHO_PALETA = 280;
+const CADA = 2000; // ms entre dos medidas de la velocidad de la simulación
 
 export function PaginaAlumno() {
   const [codigoAbierto, setCodigoAbierto] = useState(false);
@@ -50,17 +55,28 @@ export function PaginaAlumno() {
   const carga = useCarga((s) => s.carga);
   const nombrePlaca = useCarga((s) => s.nombre);
   const cargando = !!carga && carga.fase !== 'lista' && carga.fase !== 'error';
+  // Compilando, revisando el circuito o cargando: no empieza otra cosa.
+  const ocupado = useOcupado((s) => s.ocupado);
   const selector = useRef<HTMLInputElement>(null);
   // Proyectos cargados hasta ahora. El lienzo se monta cuando ya hay uno y se
   // vuelve a montar al abrir un archivo: Velxio encuadra el circuito al montarse.
   const [cargas, setCargas] = useState(0);
+  const [sinConexion, setSinConexion] = useState(false);
+  const [aparte, setAparte] = useState<string | null>(null);
+  const [aparteOculto, setAparteOculto] = useState(false);
+  const pedirDescarga = () => {
+    const nombre = window.prompt(textos.nombreArchivo, nombreProyecto())?.trim();
+    if (nombre) descargar(nombre);
+  };
 
   // Proyecto guardado en el navegador: se restaura y, desde ahí, se guarda solo.
   useEffect(() => {
     let parar: (() => void) | undefined;
     let montada = true;
-    void restaurar().then(() => {
+    void restaurar().then((listo) => {
       if (!montada) return;
+      if (!listo) return setSinConexion(true);
+      setAparte(apartado());
       parar = autoguardar(setGuardado);
       setCargas(1);
     });
@@ -69,6 +85,47 @@ export function PaginaAlumno() {
       parar?.();
     };
   }, []);
+
+  // Un computador lento simula menos tiempo del que pasa: `esperar 1 segundo`
+  // dura más. Se avisa tras dos medidas seguidas bajo el 80 % del reloj.
+  const [lento, setLento] = useState(false);
+  useEffect(() => {
+    if (!corriendo) return;
+    const medir = () => ({
+      reloj: performance.now(),
+      placas: useSimulatorStore
+        .getState()
+        .boards.filter((b) => b.running)
+        .map((b) => {
+          const sim = getBoardSimulator(b.id) as { getCurrentCycles?: () => number } | undefined;
+          return { id: b.id, ms: (sim?.getCurrentCycles?.() ?? 0) / 16_000 };
+        }),
+    });
+    let antes = medir();
+    let lentas = 0;
+    // Con la pestaña oculta la simulación se detiene: esa medida no cuenta.
+    let oculta = false;
+    const alOcultar = () => (oculta = true);
+    document.addEventListener('visibilitychange', alOcultar);
+    const reloj = setInterval(() => {
+      const ahora = medir();
+      const avances = ahora.placas.flatMap(({ id, ms }) => {
+        const previa = antes.placas.find((p) => p.id === id);
+        return previa && ms >= previa.ms ? [(ms - previa.ms) / (ahora.reloj - antes.reloj)] : [];
+      });
+      if (!oculta && avances.length) {
+        lentas = Math.min(...avances) < 0.8 ? lentas + 1 : 0;
+        setLento(lentas >= 2);
+      }
+      oculta = document.hidden;
+      antes = ahora;
+    }, CADA);
+    return () => {
+      clearInterval(reloj);
+      document.removeEventListener('visibilitychange', alOcultar);
+      setLento(false);
+    };
+  }, [corriendo]);
 
   // Lo que el lienzo necesita de la página de Velxio: la simulación eléctrica
   // y deshacer / rehacer con el teclado.
@@ -96,6 +153,8 @@ export function PaginaAlumno() {
       if (!(e.ctrlKey || e.metaKey)) return;
       const tecla = e.key.toLowerCase();
       const sim = useSimulatorStore.getState();
+      // Con la simulación corriendo el circuito no se cambia, tampoco así.
+      if (sim.boards.some((b) => b.running)) return;
       if (tecla === 'z' && !e.shiftKey) sim.undo();
       else if (tecla === 'y' || (tecla === 'z' && e.shiftKey)) sim.redo();
       else return;
@@ -133,6 +192,8 @@ export function PaginaAlumno() {
         </a>
         <button
           className="bq-boton bq-boton-menor"
+          // Lo guardado es de la otra pestaña: no se borra desde aquí.
+          disabled={guardado === 'otraPestana'}
           onClick={() => {
             if (!window.confirm(textos.avisoNuevo)) return;
             descartar();
@@ -161,10 +222,7 @@ export function PaginaAlumno() {
         />
         <button
           className="bq-boton bq-boton-menor"
-          onClick={() => {
-            const nombre = window.prompt(textos.nombreArchivo, nombreProyecto())?.trim();
-            if (nombre) descargar(nombre);
-          }}
+          onClick={pedirDescarga}
         >
           {textos.descargar}
         </button>
@@ -181,6 +239,7 @@ export function PaginaAlumno() {
         </button>
         <button
           className={corriendo ? 'bq-boton bq-boton-detener' : 'bq-boton bq-boton-iniciar'}
+          disabled={ocupado && !corriendo}
           onClick={
             corriendo
               ? () => runEditorCommand('sim.stop')
@@ -191,7 +250,7 @@ export function PaginaAlumno() {
         </button>
         <button
           className="bq-boton"
-          disabled={cargando}
+          disabled={ocupado}
           onClick={conPlacas(() => void cargarALaPlaca())}
         >
           {cargando ? textos.carga.cargando : textos.cargar}
@@ -205,8 +264,37 @@ export function PaginaAlumno() {
           // Al volver al circuito, el teclado deja de ser de los bloques.
           onPointerDownCapture={() => (document.activeElement as HTMLElement | null)?.blur?.()}
         >
+          {sinConexion && <PantallaRescate sinConexion />}
+          {guardado === 'otraPestana' && (
+            <div className="bq-aviso" role="alert">
+              <p>{textos.otraPestana.texto}</p>
+              <button onClick={() => window.location.reload()}>{textos.otraPestana.traer}</button>
+              <button onClick={pedirDescarga}>{textos.otraPestana.descargar}</button>
+            </div>
+          )}
+          {aparte && !aparteOculto && (
+            <div className="bq-aviso" role="alert">
+              <p>{textos.aparte.texto}</p>
+              <button onClick={() => descargar(textos.nombreRescate, aparte)}>{textos.aparte.descargar}</button>
+              <button
+                onClick={() => {
+                  if (!window.confirm(textos.aparte.avisoOlvidar)) return;
+                  olvidarApartado();
+                  setAparte(null);
+                }}
+              >
+                {textos.aparte.olvidar}
+              </button>
+              <button onClick={() => setAparteOculto(true)}>{textos.cerrar}</button>
+            </div>
+          )}
           {ranura && cargas > 0 && <SimulatorCanvas key={cargas} headerSlot={ranura} />}
           <CompileProgressCard />
+          {lento && (
+            <div className="bq-lento" role="status">
+              {textos.simulacionLenta}
+            </div>
+          )}
           {carga && (
             <div className={`bq-carga bq-carga-${carga.fase}`} role="status">
               {!cargando && (
@@ -224,7 +312,9 @@ export function PaginaAlumno() {
           )}
           {errores.length > 0 && erroresVistos !== logs && (
             <div className="bq-error" role="alert">
-              <strong>{textos.errorCompilar}</strong>
+              <strong>
+                {errores.at(-1)!.message === textos.sinServidor ? textos.sinConexion : textos.errorCompilar}
+              </strong>
               <button onClick={() => setErroresVistos(logs)}>{textos.cerrar}</button>
               <pre>{errores.map((l) => l.message).join('\n')}</pre>
             </div>

@@ -184,3 +184,17 @@ describe('copiar y pegar', () => {
     expect(grupo.hayCopia()).toBe(false);
   });
 });
+
+it('una placa pegada, o que vuelve con Ctrl+Z, se compila de nuevo', () => {
+  const original = placa().id;
+  sim().updateBoard(original, { compiledProgram: ':hex', compiledSourceHash: 'x' });
+  grupo.fijar([original]);
+  grupo.copiar();
+  const [pegada] = grupo.pegar();
+  const programaDe = (id: string) => sim().boards.find((b) => b.id === id)!.compiledProgram;
+  expect(programaDe(original)).toBe(':hex');
+  expect(programaDe(pegada)).toBeNull();
+  sim().undo();
+  sim().redo();
+  expect(programaDe(sim().boards.at(-1)!.id)).toBeNull();
+});

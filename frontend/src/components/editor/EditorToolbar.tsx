@@ -15,7 +15,8 @@ import { CircuitVerificationModal } from '../simulator/CircuitVerificationModal'
 import type { BoardKind, LanguageMode } from '../../types/board';
 import { BOARD_KIND_FQBN, BOARD_SUPPORTS_ESPIDF, BOARD_SUPPORTS_MICROPYTHON, fqbnForLanguage, isKnownBoardKind, isPiBoardKind, boardDisplayName } from '../../types/board';
 import { compileCode } from '../../services/compilation';
-import { compileOptionsForBoard } from '../../utils/boardCompile';
+import { compileOptionsForBoard, currentSourceFingerprint, isCompiledProgramStale } from '../../utils/boardCompile';
+import { deAUno } from '../../bloquino/ocupado'; // Bloquino
 import {
   compileRom,
   isChipProgramFile,
@@ -241,7 +242,7 @@ export const EditorToolbar = ({
   // already paid the cost of solving + analysing — the user can either
   // bail out or proceed by running `pendingRun()`.
   const [verification, setVerification] = useState<VerificationResult | null>(null);
-  const pendingRunRef = useRef<(() => void) | null>(null);
+  const pendingRunRef = useRef<(() => void | Promise<void>) | null>(null); // Bloquino: Promise
 
   // Helper: report a Run event to the backend for analytics. Resolves the
   // FQBN from the board kind so the backend can group by family/fqbn.
@@ -616,6 +617,9 @@ export const EditorToolbar = ({
       // MicroPython and the Pi boards returned above without a build.
       if (progressBoardId) compileProgress.begin(progressBoardId, boardLabel);
 
+      // Bloquino: la huella de lo que se envía; el alumno puede editar mientras.
+      const sourceHash = activeBoard ? currentSourceFingerprint(activeBoard) : undefined;
+
       // Stream live cmake + ninja output into the compilation console as
       // it arrives, instead of waiting for the whole build to finish.
       // Each poll the backend returns the cumulative stdout buffer; we
@@ -676,7 +680,7 @@ export const EditorToolbar = ({
       if (result.success) {
         const program = result.hex_content ?? result.binary_content ?? null;
         if (program && activeBoardId) {
-          compileBoardProgram(activeBoardId, program, { uf2: result.uf2_content ?? null });
+          compileBoardProgram(activeBoardId, program, { uf2: result.uf2_content ?? null, sourceHash });
           if (result.has_wifi !== undefined) {
             updateBoard(activeBoardId, { hasWifi: result.has_wifi });
           }
@@ -694,7 +698,8 @@ export const EditorToolbar = ({
           }
         }
         setMessage({ type: 'success', text: 'Compiled successfully' });
-        markCompiled();
+        // Bloquino: si lo editó mientras compilaba, sigue pendiente de compilar.
+        if (!useSimulatorStore.getState().boards.some(isCompiledProgramStale)) markCompiled();
         setMissingLibHint(false);
         if (progressBoardId) compileProgress.finish(progressBoardId, 'success');
       } else {
@@ -748,7 +753,7 @@ export const EditorToolbar = ({
    * Warnings-only results don't block — the console entry is enough.
    */
   const checkOrBlock = useCallback(
-    async (resume: () => void): Promise<boolean> => {
+    async (resume: () => void | Promise<void>): Promise<boolean> => {
       const result = await runVerification();
       if (!result) return true;
       if (result.errors.length === 0 && result.warnings.length === 0) return true;
@@ -997,7 +1002,8 @@ export const EditorToolbar = ({
       }
 
       // Auto-compile if no program or code changed since last compile
-      if (!board?.compiledProgram || codeChangedSinceLastCompile) {
+      // Bloquino: isCompiledProgramStale ve lo editado durante la revisión.
+      if (!board?.compiledProgram || codeChangedSinceLastCompile || isCompiledProgramStale(board)) {
         autoRunAfterCompile.current = true;
         await handleCompile();
         // After compile, check if it succeeded and run
@@ -1208,6 +1214,8 @@ export const EditorToolbar = ({
           .filter((f) => !chipProgramFiles.has(f.name) && !isChipProgramFile(f.name))
           .map((f) => ({ name: f.name, content: f.content }));
 
+        const sourceHash = currentSourceFingerprint(board); // Bloquino
+
         // Stream live cmake + ninja output per-board (Compile-All flow).
         let lastStreamedLen = 0;
         const result = await compileCode(
@@ -1247,7 +1255,7 @@ export const EditorToolbar = ({
         if (result.success) {
           const program = result.hex_content ?? result.binary_content ?? null;
           if (program) {
-            compileBoardProgram(board.id, program, { uf2: result.uf2_content ?? null });
+            compileBoardProgram(board.id, program, { uf2: result.uf2_content ?? null, sourceHash });
             if (result.has_wifi !== undefined) {
               updateBoard(board.id, { hasWifi: result.has_wifi });
             }
@@ -1280,7 +1288,8 @@ export const EditorToolbar = ({
       type: failed > 0 ? 'error' : 'success',
       message: `Done — ${doneParts.join('; ')}`,
     });
-    if (failed === 0) markCompiled();
+    // Bloquino: con lo editado mientras compilaba, sigue pendiente.
+    if (failed === 0 && !useSimulatorStore.getState().boards.some(isCompiledProgramStale)) markCompiled();
     setCompileAllRunning(false);
     return { ok, failed };
   };
@@ -1324,6 +1333,7 @@ export const EditorToolbar = ({
     });
     const needsCompile =
       codeChangedSinceLastCompile ||
+      boardsList.some(isCompiledProgramStale) || // Bloquino
       chipNeedsCompile ||
       boardsList.some(
         (b) =>
@@ -1717,8 +1727,9 @@ export const EditorToolbar = ({
         detail: { projectId: currentProject?.id ?? null },
       })),
     compile: () => void handleCompile(),
-    run: () => void handleRun(),
-    runAll: () => void handleRunAll(), // Bloquino
+    // Bloquino: de a uno, también con la carga a la placa.
+    run: () => void deAUno(() => handleRun()),
+    runAll: () => void deAUno(() => handleRunAll()),
     stop: () => handleStop(),
     resetBoard: () => handleReset(),
     toggleConsole: () => setConsoleOpen((v) => !v),
@@ -2258,7 +2269,7 @@ export const EditorToolbar = ({
             const resume = pendingRunRef.current;
             pendingRunRef.current = null;
             setVerification(null);
-            resume?.();
+            void deAUno(async () => resume?.()); // Bloquino: espera a que compile
           }}
         />
       )}

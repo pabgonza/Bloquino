@@ -75,7 +75,10 @@ function crearPlaca(b: Placa, p: Programa) {
   const grupoArchivos = `group-${id}`;
   useSimulatorStore.setState({
     boards: sim().boards.map((x) =>
-      x.id === id ? { ...b, id, activeFileGroupId: grupoArchivos, running: false } : x,
+      // Sin el programa compilado: esta placa nueva todavía no lo tiene cargado.
+      x.id === id
+        ? { ...b, id, activeFileGroupId: grupoArchivos, running: false, compiledProgram: null, compiledSourceHash: undefined }
+        : x,
     ),
   });
   editor().deleteFileGroup(grupoArchivos);

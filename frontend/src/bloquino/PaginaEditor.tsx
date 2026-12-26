@@ -11,6 +11,7 @@ import './componentes/control';
 import './componentes/display';
 import { leerModo } from './modo';
 import { PaginaAlumno } from './PaginaAlumno';
+import { Rescate } from './Rescate';
 
 export function PaginaEditor() {
   const { pathname, search } = useLocation();
@@ -20,5 +21,10 @@ export function PaginaEditor() {
     document.title = textos.marca;
   });
   if (!pathname.startsWith('/es/')) return <Navigate to={`/es/editor${search}`} replace />;
-  return modo === 'profe' ? <EditorPage /> : <PaginaAlumno />;
+  if (modo === 'profe') return <EditorPage />;
+  return (
+    <Rescate>
+      <PaginaAlumno />
+    </Rescate>
+  );
 }

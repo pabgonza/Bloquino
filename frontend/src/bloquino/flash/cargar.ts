@@ -7,6 +7,7 @@ import { appendHardwareSerial, useSimulatorStore } from '../../store/useSimulato
 import { collectSketchFilesForBoard, compileBoardForFlash } from '../../utils/boardCompile';
 import { hexToUint8Array } from '../../utils/hexParser';
 import textos from '../../i18n/locales/es/bloquino.json';
+import { deAUno } from '../ocupado';
 import { conectar } from './serie';
 import { ErrorDeCarga, grabar } from './stk500';
 
@@ -46,7 +47,9 @@ useSimulatorStore.subscribe((s) => {
 });
 if ('serial' in navigator) navigator.serial.addEventListener('disconnect', () => void soltarPlaca());
 
-export async function cargarALaPlaca() {
+export const cargarALaPlaca = () => deAUno(cargar);
+
+async function cargar() {
   const pasar = (carga: Carga) => useCarga.setState({ carga });
   const sim = useSimulatorStore.getState();
   const placa = sim.boards.find((b) => b.id === sim.activeBoardId)!;
@@ -70,6 +73,7 @@ export async function cargarALaPlaca() {
     pasar({ fase: 'compilando' });
     const salida: string[] = [];
     const compilado = await compileBoardForFlash(placa, (linea) => salida.push(linea));
+    if (!compilado.ok && compilado.error === textos.sinServidor) throw new ErrorDeCarga('sinServidor');
     if (!compilado.ok)
       throw new ErrorDeCarga('noCompila', salida.slice(1).join('\n') || compilado.error);
 
