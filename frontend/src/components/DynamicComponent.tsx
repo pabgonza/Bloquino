@@ -132,9 +132,23 @@ export const DynamicComponent: React.FC<DynamicComponentProps> = ({
 
   // Track wires connected to this component so attachEvents re-runs when
   // wires are added or removed (e.g. disconnecting an LED cathode from GND).
+  // Bloquino: y también cuando cambia el pin de la placa al que llega cada
+  // patita, aunque el cable que cambió esté al otro lado de la protoboard.
+  const huella = useRef<{ wires?: unknown; components?: unknown; placas?: number; valor: string }>({
+    valor: '',
+  });
   const wireFingerprint = useSimulatorStore((s) => {
+    const h = huella.current;
+    if (h.wires === s.wires && h.components === s.components && h.placas === s.boards.length) return h.valor;
     const myWires = s.wires.filter((w) => w.start.componentId === id || w.end.componentId === id);
-    return myWires.map((w) => w.id).join(',');
+    const patitas = new Set(myWires.map((w) => (w.start.componentId === id ? w.start : w.end).pinName));
+    const destinos = [...patitas].map((pin) => {
+      const { boardId, arduinoPin, railName } = traceDetailed(s, id, pin);
+      return `${pin}>${boardId}:${arduinoPin}:${railName}`;
+    });
+    const valor = [...myWires.map((w) => w.id), ...destinos].join(',');
+    huella.current = { wires: s.wires, components: s.components, placas: s.boards.length, valor };
+    return valor;
   });
 
   // A custom chip attaches at hexEpoch time and skips itself when it has no

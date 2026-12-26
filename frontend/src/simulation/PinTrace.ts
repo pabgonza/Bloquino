@@ -109,6 +109,13 @@ const RAIL = -1;
  *  not leave the net, so a long strip cannot exhaust the budget. */
 const MAX_HOPS = 6;
 
+// Bloquino: las dos patitas de un mismo lado de un botón están unidas por
+// dentro, con el botón suelto o apretado: son un solo punto, como una tira de
+// la protoboard.
+const grupoInterno = (metadataId: string, pinName: string) =>
+  breadboardGroupKey(metadataId, pinName) ??
+  (/^pushbutton/.test(metadataId) ? (/^[12](?=\.[lr]$)/.exec(pinName)?.[0] ?? null) : null);
+
 /** A REAL board pin. A synthetic chip pin is also >= 0 but is a much weaker
  *  answer — treating the two alike is how a chip one hop away used to end the
  *  search before a GPIO on the same net was ever looked at. */
@@ -187,7 +194,7 @@ function groupHoles(
       for (const ep of [w.start, w.end]) {
         const comp = componentById(state.components, ep.componentId);
         if (!comp) continue;
-        const g = breadboardGroupKey(comp.metadataId, ep.pinName);
+        const g = grupoInterno(comp.metadataId, ep.pinName); // Bloquino
         if (!g) continue;
         const k = `${ep.componentId}\u0000${g}`;
         const list = groups.get(k);
@@ -455,7 +462,7 @@ function collectNode(
     // of the same group — including the arrival hole itself, since two wires
     // may legitimately share one hole (a seated pin plus a jumper landing in
     // that same hole, which is how the agent bridges strips).
-    const group = comp && breadboardGroupKey(comp.metadataId, cur.pinName);
+    const group = comp && grupoInterno(comp.metadataId, cur.pinName); // Bloquino
     if (group && comp) {
       for (const hole of groupHoles(state, comp.id, comp.metadataId, group)) {
         if (!local.has(pinKey(comp.id, hole))) {

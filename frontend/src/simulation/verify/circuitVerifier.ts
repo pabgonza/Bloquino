@@ -40,6 +40,7 @@ export type WarningCode =
   | 'source-overload'
   | 'led-overcurrent'
   | 'display-overcurrent' // Bloquino: display sin resistencias (bloquino/revisionDisplay.ts)
+  | 'rgb-overcurrent' // Bloquino: LED RGB sin resistencias (ídem)
   | 'over-voltage'
   | 'reverse-polarity'
   | 'missing-connection'

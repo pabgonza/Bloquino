@@ -39,4 +39,15 @@ if (R.simula) {
   }
   await page.screenshot({ path: './.playwright-mcp/s6-simulando.jpg', type: 'jpeg', quality: 85, scale: 'css' });
   await detener();
+  // Volver a iniciar sin cambiar nada: el brazo sigue dentro de 0-180 (giraba
+  // sin fin, porque los ciclos vuelven a 0 y el tiempo salía negativo).
+  await simular();
+  let [min, max] = [Infinity, -Infinity];
+  for (let i = 0; i < 40; i++) {
+    const { angle } = await prop(servo, 'angle');
+    [min, max] = [Math.min(min, angle), Math.max(max, angle)];
+    await espera(50);
+  }
+  R['reinicio dentro de 0-180'] = min >= 0 && max <= 180;
+  await detener();
 }

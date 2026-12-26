@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PartSimulationRegistry } from '../simulation/parts/PartSimulationRegistry';
 import '../simulation/parts/ComplexParts';
+import { useSimulatorStore } from '../store/useSimulatorStore';
 
 const OCR2A = 0xb3;
 const TCCR2B = 0xb1;
@@ -49,8 +50,10 @@ afterEach(() => {
 
 /** Buzzer en el pin 8 y una función que simula tone(hz) durante `ms`, cuadro a cuadro. */
 function armar() {
-  const sim: any = { cpu: { data: new Uint8Array(512), cycles: 0 }, pinManager: { onPwmChange: () => () => {} } };
+  const sim: any = { cpu: { data: new Uint8Array(512), cycles: 0 }, pinManager: {} };
   let pin = (_: number, __: boolean) => {};
+  let pwm = (_: number, __: number) => {};
+  sim.pinManager.onPwmChange = (_: number, cb: typeof pwm) => ((pwm = cb), () => {});
   sim.pinManager.onPinChange = (_: number, cb: typeof pin) => ((pin = cb), () => {});
   quitar = PartSimulationRegistry.get('buzzer')!.attachEvents!(
     { addEventListener: vi.fn(), removeEventListener: vi.fn() } as any,
@@ -63,7 +66,16 @@ function armar() {
     reloj = sim.cpu.cycles / 16e6;
     vi.advanceTimersByTime(ciclos / 16e3);
   };
+  const corriendo = (running: boolean) =>
+    useSimulatorStore.setState((s) => ({ boards: s.boards.map((b) => ({ ...b, running })) }));
+  corriendo(true);
   return {
+    brillo: (dc: number) => pwm(8, dc),
+    reiniciar() {
+      corriendo(false);
+      sim.cpu.cycles = 0;
+      corriendo(true);
+    },
     tono(hz: number, ms: number) {
       sim.cpu.data[OCR2A] = Math.round(31250 / hz) - 1;
       sim.cpu.data[TCCR2B] = 0x06; // divisor 256, el que usa tone() para estas notas
@@ -109,4 +121,16 @@ it('la misma nota repetida tras un silencio vuelve a sonar', () => {
   silencio(200);
   expect(notas).toHaveLength(2);
   expect((notas[1].desde - notas[0].desde) * 1000).toBeGreaterThan(380);
+});
+
+it('tras una corrida con analogWrite, la siguiente toca su nota', () => {
+  const { brillo, reiniciar, tono, silencio } = armar();
+  brillo(0.5);
+  silencio(100);
+  reiniciar();
+  expect(notas).toHaveLength(1);
+  tono(440, 300);
+  silencio(200);
+  expect(notas).toHaveLength(2);
+  expect(Math.round(notas[1].hz / 20)).toBe(22);
 });

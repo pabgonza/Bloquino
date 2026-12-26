@@ -26,7 +26,7 @@ function armar(angle: number) {
     }
     return servo.angle;
   };
-  return pulsos;
+  return Object.assign(pulsos, { reiniciar: () => (ciclos = 0) });
 }
 
 it('el servo llega a los extremos aunque el pulso mida unos µs de más o de menos', () => {
@@ -58,4 +58,16 @@ it('otra orden antes de llegar lo devuelve desde donde iba', () => {
   expect(ida).toBeLessThan(55);
   expect(pulsos(544, 5)).toBeCloseTo(ida - 16, 0); // 0,1 s de vuelta
   expect(pulsos(544, 20)).toBe(0);
+});
+
+it('detener e iniciar de nuevo no lo hace girar de más', () => {
+  const pulsos = armar(0);
+  expect(pulsos(1472, 700)).toBe(90); // 14 s
+  pulsos.reiniciar(); // los ciclos vuelven a 0 y la pieza no se vuelve a enganchar
+  for (let i = 0; i < 40; i++) {
+    const angulo = pulsos(544, 1);
+    expect(angulo).toBeGreaterThanOrEqual(0);
+    expect(angulo).toBeLessThanOrEqual(90);
+  }
+  expect(pulsos(544, 1)).toBe(0);
 });

@@ -6,6 +6,8 @@ import { RP2040Simulator } from '../RP2040Simulator';
 import { getADC, setAdcVoltage, emitPropertyChange, elementNumber } from './partUtils';
 import { registerSensorUpdate, unregisterSensorUpdate } from '../SensorUpdateRegistry';
 import { LOG_SLIDER_STEPS, logSliderToValue } from '../sensorControlConfig';
+import { llegaA } from '../../bloquino/alimentacion'; // Bloquino
+import { esAlumno } from '../../bloquino/seleccion'; // Bloquino
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -313,7 +315,7 @@ PartSimulationRegistry.register('analog-joystick', {
  * via requestAnimationFrame (less accurate but still functional).
  */
 PartSimulationRegistry.register('servo', {
-  attachEvents: (element, avrSimulator, getArduinoPinHelper) => {
+  attachEvents: (element, avrSimulator, getArduinoPinHelper, componentId) => {
     const pinSIG =
       getArduinoPinHelper('PWM') ?? getArduinoPinHelper('SIG') ?? getArduinoPinHelper('1');
     const el = element as any;
@@ -405,6 +407,11 @@ PartSimulationRegistry.register('servo', {
       }
     }
 
+    // Bloquino: en la página del alumno, sin 5 V, sin GND o sin señal el servo
+    // no se mueve. Sin señal, la lectura de OCR1A de más abajo lo movía igual.
+    if (!llegaA('5V', componentId, 'V+') || !llegaA('GND', componentId, 'GND')) return () => {};
+    if (pinSIG === null && esAlumno()) return () => {};
+
     // ── AVR primary: cycle-accurate pulse width measurement ────────────
     if (pinSIG !== null) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -450,6 +457,8 @@ PartSimulationRegistry.register('servo', {
               );
               const actual = Number(el.angle) || 0;
               const destino = Math.max(0, Math.min(180, angle));
+              // Al volver a iniciar, los ciclos parten de 0: es el primer pulso.
+              if (ahora < ultimoPulso) ultimoPulso = 0;
               const paso = Math.min((ahora - ultimoPulso) / clockHz, 0.05) * GRADOS_POR_SEGUNDO;
               ultimoPulso = ahora;
               el.angle =
@@ -529,11 +538,13 @@ PartSimulationRegistry.register('servo', {
  * Activates when duty cycle > 0 (pin is driven HIGH).
  */
 PartSimulationRegistry.register('buzzer', {
-  attachEvents: (element, avrSimulator, getArduinoPinHelper, _componentId, getPinResolver) => {
+  attachEvents: (element, avrSimulator, getArduinoPinHelper, componentId, getPinResolver) => {
     // Bloquino: un buzzer pasivo suena con cualquiera de sus dos patitas al pin
     // y la otra a GND; antes solo sonaba con la 1 al pin.
     const senal =
       ['1', '2', '+', 'POS'].find((n) => (getArduinoPinHelper(n) ?? -1) >= 0) ?? '1';
+    // En la página del alumno, con la otra patita al aire no suena.
+    if (!llegaA('GND', componentId, senal === '1' ? '2' : '1')) return () => {};
     const pinSIG =
       getArduinoPinHelper(senal) ?? getArduinoPinHelper('+') ?? getArduinoPinHelper('POS');
     const pinManager = (avrSimulator as any).pinManager;
@@ -743,10 +754,24 @@ PartSimulationRegistry.register('buzzer', {
     unsubscribers.push(
       useSimulatorStore.subscribe((state) => {
         const running = state.boards.some((b) => b.running);
-        if (wasRunning && !running) stopTone();
+        if (wasRunning && !running) {
+          stopTone();
+          // Bloquino: la corrida siguiente parte de cero. Con pwmActive de una
+          // anterior con analogWrite, sus notas de tone() no sonaban.
+          pwmActive = false;
+          playWhen = null;
+          lastSimMs = null;
+        }
         wasRunning = running;
       }),
     );
+    // Bloquino: con la pestaña oculta la simulación se congela y la nota que
+    // sonaba seguía para siempre: el audio se congela con ella.
+    if (typeof document !== 'undefined') {
+      const alOcultar = () => void (document.hidden ? audioCtx?.suspend() : audioCtx?.resume());
+      document.addEventListener('visibilitychange', alOcultar);
+      unsubscribers.push(() => document.removeEventListener('visibilitychange', alOcultar));
+    }
 
     if (pinSIG !== null && pinManager) {
       unsubscribers.push(
