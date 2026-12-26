@@ -40,6 +40,15 @@ Probado en la placa el 2026-11-15 (Pablo): armados 1 a 4. Del 1 al 3, todo
 bien. En el 4, el LED RGB del kit resultó de ánodo común: de ahí el change
 `led-rgb-anodo-comun`. Quedan del 5 al 9.
 
+Falta mirar en la mesa, de los arreglos del 2026-12-24:
+
+| Qué | Cómo | Qué esperar |
+| --- | --- | --- |
+| Azar | `por siempre`: decir `número al azar entre 1 y 6`, esperar 1. Apretar RESET varias veces y anotar los primeros cinco números. | No es siempre la misma lista. En la simulación sí puede repetirse: su entrada analógica suelta no tiene ruido. |
+| Espera larga | `contar i de 38 a 40`: decir `i`, esperar `i` segundos. | Tarda 38, 39 y 40 segundos. Antes, desde 33 no volvía. |
+| Tildes en la LCD | Con el armado 5: escribir «¡Año 25 °C!». | «Ano 25 °C!», sin símbolos raros. |
+| Servo | Ejemplo 05 sin el cable de 5 V del servo, en la pantalla. | No se mueve, como el real. Al detener e iniciar otra vez no gira sin fin. |
+
 ## Probado sin armar nada (2026-11-13)
 
 Con Playwright sobre la sala (`http://localhost`) y con el clon del kit (CH340)
@@ -79,7 +88,7 @@ Armar lo mismo en la pantalla y en la mesa, con el mismo programa de bloques
 | Componente | Qué mirar |
 | --- | --- |
 | Control remoto | **Los códigos de las teclas están supuestos.** Programa: `cuando llega la tecla cualquiera` → `decir código de la última tecla`; cargar a la placa, apretar cada tecla y anotar su número. Si difieren, se corrigen en `frontend/src/bloquino/componentes/teclas.ts`. Mirar también el orden de las patitas del receptor. |
-| Pantalla LCD | Cableado real: además de RS, E y D4 a D7, lleva alimentación, RW a GND, luz de fondo y el potenciómetro de contraste. Las letras con tilde no existen en la pantalla real. |
+| Pantalla LCD | Cableado real: además de RS, E y D4 a D7, lleva alimentación, RW a GND, luz de fondo y el potenciómetro de contraste. Las letras con tilde no existen en la pantalla real: Bloquino las escribe sin tilde. |
 | Displays | Ver si son de cátodo o de ánodo común (terminan en AS o BS) y elegirlo en el bloque `preparar display`. El de 4 dígitos directo a los pines va con resistencias de 1 kΩ por segmento, no de 220 Ω. |
 | Puerto serie | Con la placa real, el monitor debe mandar «Nueva línea»; sin fin de línea las lecturas igual llegan, 50 ms después. |
 

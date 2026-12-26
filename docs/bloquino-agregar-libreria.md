@@ -71,6 +71,10 @@ El formato cubre campos de menú. Si una librería necesita un hueco para un
 número o un bloque con forma propia, hay que ampliar el cargador
 (`paquetes/index.ts`) y el generador (`generador/bloques.ts`).
 
+Con la librería ya en la imagen, sumar su `#include` a la cabecera de
+`scripts/nombres-reservados.py` y correrlo (el comando está en el archivo): una
+variable del alumno llamada como algo de la librería lleva un sufijo.
+
 ## 3. Verificar
 
 1. **Generador**: test con el código esperado de cada bloque, en modo simple y

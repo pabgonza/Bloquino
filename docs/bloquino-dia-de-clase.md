@@ -133,6 +133,17 @@ Después de traer cambios del repositorio (bloques nuevos, una librería más en
 Los proyectos de los alumnos no se pierden: viven en el navegador de cada
 equipo, no en el contenedor.
 
+## Avisos que puede ver un alumno
+
+| Aviso | Qué pasó | Qué hacer |
+| --- | --- | --- |
+| «No hay conexión con Bloquino» o «Sin conexión» | Su equipo no llega al notebook. No es un error de su programa. | Revisar el Wi-Fi del alumno y que el contenedor esté arriba. Su proyecto sigue guardado. |
+| «El programa tardó demasiado en prepararse» | Su programa hizo trabajar de más al compilador y se detuvo solo. No frena a los demás. | Revisar el código; casi siempre es un `#include` escrito a mano. |
+| «Este proyecto cambió en otra pestaña» | Tiene Bloquino abierto dos veces. Esa pestaña ya no guarda. | Quedarse con una: «Ver la otra versión», o «Descargar esta» antes de cerrarla. |
+| «No pudimos abrir tu proyecto anterior» | Lo guardado estaba dañado o es de un Bloquino más nuevo. | «Descargar la copia» y abrirla después de actualizar. |
+| «Algo falló en la página» | Un error de Bloquino. | «Descargar una copia», «Recargar» y, si vuelve, «Empezar de nuevo». Guardar esa copia: sirve para arreglarlo. |
+| Triángulo de aviso en un bloque | Dos cosas usan el mismo pin, o ese pin no puede dar brillo. | Leerlo con un clic: dice qué pines sirven. No impide simular ni cargar. |
+
 ## Medir si el notebook aguanta al curso
 
 Simula a 15 alumnos pulsando «Iniciar simulación» a la vez, cada uno con un
