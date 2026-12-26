@@ -35,7 +35,10 @@ if [ "$(cat $C/nombres 2>/dev/null)" != "$nombres" ] \
 fi
 chmod 600 $C/*.key
 
-uvicorn app.main:app --host 127.0.0.1 --port 8001 &
+# El backend, sin privilegios: no puede leer las claves de $C ni cambiar nada
+# fuera de su carpeta. nginx sí parte como root, para leer el certificado.
+HOME=/home/bloquino setpriv --reuid=bloquino --regid=bloquino --init-groups --no-new-privs \
+  uvicorn app.main:app --host 127.0.0.1 --port 8001 &
 nginx -g 'daemon off;' &
 wait -n
 exit 1

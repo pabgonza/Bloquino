@@ -6,9 +6,59 @@ import hashlib
 import shutil
 import re
 import os
+import signal
+import time
 from pathlib import Path
 
 from app.core.hooks import materialize_library_scope, scope_retry_allowed
+
+
+# Bloquino: la imagen de la sala define BLOQUINO_SOLO_UNO. Con ella no se
+# registran otras placas y cada compilación tiene un tiempo límite, para que un
+# programa que no termina de compilar no ocupe el cupo de los demás.
+SOLO_UNO = bool(os.environ.get("BLOQUINO_SOLO_UNO"))
+LIMITE_S = float(os.environ.get("BLOQUINO_LIMITE_S", "60")) if SOLO_UNO else None
+
+
+_COMPILADOR_MUERTO = re.compile(r"signal: killed|Killed \(program")
+
+
+def _correr_con_limite(cmd: list[str], env: dict[str, str]) -> subprocess.CompletedProcess | None:
+    """subprocess.run, o None si pasó LIMITE_S (entonces termina también gcc) o si
+    el tope de memoria del contenedor mató al compilador.
+
+    arduino-cli puede poner a sus hijos en otro grupo de procesos, así que se
+    buscan por sesión, que no cambia.
+    """
+    with subprocess.Popen(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+        env=env, start_new_session=True,
+    ) as proceso:
+        try:
+            stdout, stderr = proceso.communicate(timeout=LIMITE_S)
+            # Con miles de líneas de error, arduino-cli mata a gcc él mismo y lo dice.
+            if proceso.returncode and _COMPILADOR_MUERTO.search(stderr) and "truncated" not in stderr:
+                return None
+            return subprocess.CompletedProcess(cmd, proceso.returncode, stdout, stderr)
+        except subprocess.TimeoutExpired:
+            while _matar_sesion(proceso.pid):
+                time.sleep(0.05)
+            proceso.communicate()
+            return None
+
+
+def _matar_sesion(sesion: int) -> bool:
+    """Mata los procesos de la sesión que sigan vivos y dice si había alguno."""
+    habia = False
+    for pid in (int(p) for p in os.listdir("/proc") if p.isdigit()):
+        try:
+            estado = Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()
+            if int(estado[3]) == sesion and estado[0] != "Z":
+                os.kill(pid, signal.SIGKILL)
+                habia = True
+        except OSError:
+            pass  # terminó entre medio
+    return habia
 
 
 # A preprocessor "fatal error: Foo.h: No such file or directory" — the signature
@@ -285,7 +335,8 @@ class ArduinoCLIService:
         # Cached `core list` output; see _is_core_installed. Invalidated
         # wherever a core is installed so a fresh install is seen immediately.
         self._installed_cores: str | None = None
-        self._ensure_board_urls()
+        if not SOLO_UNO:  # Bloquino: la sala no usa otras placas
+            self._ensure_board_urls()
         self._ensure_core_installed()
 
     def _all_core_urls(self) -> dict[str, str]:
@@ -686,6 +737,8 @@ class ArduinoCLIService:
 
                 # Use subprocess.run in a thread for Windows compatibility
                 def run_compile():
+                    if SOLO_UNO:  # Bloquino
+                        return _correr_con_limite(cmd, compile_env)
                     return subprocess.run(
                         cmd,
                         capture_output=True,
@@ -695,6 +748,14 @@ class ArduinoCLIService:
 
                 result = await asyncio.to_thread(run_compile)
                 _discard_sketch_build_cache(sketch_dir)
+                if result is None:  # Bloquino
+                    return {
+                        "success": False,
+                        "error": "El programa tardó demasiado en prepararse y se detuvo. "
+                        "Revisa si hay un #include que se repite sin fin.",
+                        "stdout": "",
+                        "stderr": "",
+                    }
 
                 print(f"Process return code: {result.returncode}")
                 print(f"Stdout: {result.stdout}")

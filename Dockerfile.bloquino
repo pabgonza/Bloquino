@@ -11,7 +11,11 @@ COPY frontend/package.json ./
 COPY frontend/scripts/ scripts/
 RUN npm install --no-audit --no-fund
 COPY frontend/ .
-RUN npx vite build
+# Comprimido de antemano: la simulación eléctrica pesa 24 MB, y comprimirla en
+# cada descarga cargaría el notebook justo cuando entra el curso entero.
+RUN npx vite build \
+ && find dist -type f -size +1k \( -name '*.wasm' -o -name '*.cm' -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.svg' \) \
+    -exec gzip -9 -k {} +
 
 # ---- Imagen final ----
 FROM python:3.12-slim
@@ -26,6 +30,11 @@ RUN apt-get update \
  && curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh \
     | BINDIR=/usr/local/bin sh -s ${ARDUINO_CLI}
 
+# El core y las librerías son de root y quedan fuera de /root: el backend corre
+# con otro usuario, que los lee pero no los puede cambiar.
+ENV ARDUINO_DIRECTORIES_DATA=/opt/arduino/datos \
+    ARDUINO_DIRECTORIES_USER=/opt/arduino/usuario
+
 RUN arduino-cli core update-index \
  && arduino-cli core install arduino:avr@${CORE_AVR} \
  && arduino-cli cache clean
@@ -35,7 +44,7 @@ COPY scripts/librerias-kit.txt scripts/instalar-librerias.sh /tmp/kit/
 RUN sed -i 's/\r$//' /tmp/kit/* \
  && sh /tmp/kit/instalar-librerias.sh \
  && arduino-cli cache clean \
- && rm -rf /tmp/kit
+ && rm -rf /tmp/kit /opt/arduino/datos/staging /opt/arduino/datos/tmp
 
 # Backend de Velxio entero, con sus dependencias de Python tal como las declara.
 WORKDIR /app
@@ -43,16 +52,22 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app/ app/
 
-# Al arrancar, el backend registra los índices de otras placas y los pide a
-# internet. Se hace aquí una vez para que queden en la imagen y la sala
-# funcione sin conexión. De paso se comprueba que el backend arranca y queda
-# compilado el core del UNO: la primera compilación de la clase no lo espera.
-COPY backend/board-indexes/package_*.json /root/.arduino15/
+# El backend corre como `bloquino`, sin privilegios: compilar es ejecutar un
+# programa con texto que escribe otro. Solo Arduino UNO y con tiempo límite.
+ENV BLOQUINO_SOLO_UNO=1 \
+    VELXIO_ARTIFACT_CACHE=/home/bloquino/compilados \
+    ARDUINO_DIRECTORIES_DOWNLOADS=/home/bloquino/descargas
+RUN useradd --create-home bloquino
+
+# Se comprueba que el backend arranca y queda compilado el core del UNO: la
+# primera compilación de la clase no lo espera.
+USER bloquino
 RUN python -c "import app.main" \
  && mkdir /tmp/calentar \
  && printf 'void setup() {}\nvoid loop() {}\n' > /tmp/calentar/calentar.ino \
  && arduino-cli compile --fqbn arduino:avr:uno /tmp/calentar \
  && rm -rf /tmp/calentar
+USER root
 
 COPY --from=pagina /app/frontend/dist /usr/share/nginx/html
 COPY docker/bloquino-nginx.conf /etc/nginx/conf.d/default.conf

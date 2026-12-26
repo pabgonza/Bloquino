@@ -14,6 +14,13 @@ services:
     image: bloquino:sala
     container_name: bloquino
     restart: unless-stopped
+    # Topes: un programa que el compilador no termina de tragar no se lleva el
+    # notebook. Con 15 compilaciones a la vez se midieron 740 MB y 118 procesos.
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
     environment:
       # IP y nombres del notebook que valen en el certificado, separados por coma.
       BLOQUINO_NOMBRES: ${BLOQUINO_NOMBRES:-}

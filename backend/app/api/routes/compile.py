@@ -26,7 +26,7 @@ from app.core.hooks import (
 )
 from app.services import build_queue
 from app.services import espidf_compiler as espidf_compiler_module
-from app.services.arduino_cli import ArduinoCLIService
+from app.services.arduino_cli import SOLO_UNO, ArduinoCLIService  # Bloquino: SOLO_UNO
 from app.services.espidf_compiler import espidf_compiler
 
 logger = logging.getLogger(__name__)
@@ -736,8 +736,28 @@ def _classify_compile_error(stderr: str, error: str | None) -> str:
     return "unknown"
 
 
+# Bloquino: en la sala solo se compila para Arduino UNO, y solo archivos de
+# programa sin carpetas. arduino-cli obedece un sketch.yaml enviado por el
+# alumno, que admite pedir plataformas de otros sitios.
+_ARCHIVO_DE_PROGRAMA = re.compile(r"[A-Za-z0-9_-]+\.(ino|h|cpp|c)")
+
+
+def _solo_programas_del_kit(request: CompileRequest) -> None:
+    if request.board_fqbn != "arduino:avr:uno" or request.language:
+        raise HTTPException(422, "Esta sala solo prepara programas para Arduino UNO.")
+    for f in request.files or []:
+        if not _ARCHIVO_DE_PROGRAMA.fullmatch(f.name):
+            raise HTTPException(
+                422,
+                f"El proyecto trae un archivo que Bloquino no puede usar: {f.name[:80]}. "
+                "Solo sirven archivos .ino, .h, .cpp y .c, sin carpetas ni tildes en el nombre.",
+            )
+
+
 def _resolve_files(request: CompileRequest) -> list[dict[str, str]]:
     """Normalise the multi-file vs legacy single-file request bodies."""
+    if SOLO_UNO:
+        _solo_programas_del_kit(request)
     if request.files:
         return [{"name": f.name, "content": f.content} for f in request.files]
     if request.code is not None:
