@@ -15,9 +15,9 @@ export default categoria(
   [
     { type: 'ab_boton', fields: { PIN: '2' } },
     'ab_perilla',
-    { type: 'ab_distancia', fields: { DISPARO: '7', ECO: '6' } },
-    { type: 'ab_temperatura', fields: { PIN: '2' } },
-    { type: 'ab_humedad', fields: { PIN: '2' } },
+    { type: 'ab_distancia', fields: { DISPARO: '7', ECO: '12' } },
+    { type: 'ab_temperatura', fields: { PIN: '4' } },
+    { type: 'ab_humedad', fields: { PIN: '4' } },
     { type: 'ab_tecla_ultima', fields: { PIN: '10' } },
     { type: 'ab_tecla_codigo', fields: { PIN: '10' } },
   ],

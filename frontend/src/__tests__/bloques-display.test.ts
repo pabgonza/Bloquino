@@ -18,7 +18,7 @@ describe('display de 7 segmentos', () => {
     const codigo = sketch([alIniciar(mostrar(7), { type: 'ab_display_apagar' })]);
     expect(codigo).toContain('const byte DISPLAY_SEGMENTOS[] = {2, 3, 4, 5, 6, 7, 8};');
     expect(codigo).toContain('digitalWrite(DISPLAY_SEGMENTOS[i], prendido ? HIGH : LOW);');
-    expect(cuerpo(codigo, 'setup').slice(-2)).toEqual(['mostrarCifra(abs((int)(7)) % 10);', 'mostrarCifra(-1);']);
+    expect(cuerpo(codigo, 'setup').slice(-2)).toEqual(['mostrarCifra(labs(7) % 10);', 'mostrarCifra(-1);']);
     expect(codigo).not.toContain('#define');
     expect(codigo).not.toContain('#include');
   });

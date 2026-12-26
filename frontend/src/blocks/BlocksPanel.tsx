@@ -12,6 +12,7 @@ import { paleta as paletaMisBloques, vigilar } from './misBloques';
 import Dialogo from './misBloques/Dialogo';
 import { ESCALA, tema } from './tema';
 import { generar } from './generador';
+import { choques } from './generador/pines';
 import { ARCHIVO_BLOQUES, BLOQUES_INICIALES, esTexto } from './archivo';
 import { useEditorStore } from '../store/useEditorStore';
 import './bloques.css';
@@ -110,8 +111,11 @@ export default function BlocksPanel() {
     const cargar = (contenido: string) => {
       json = contenido;
       Blockly.Events.disable();
-      Blockly.serialization.workspaces.load(JSON.parse(contenido), ws);
-      Blockly.Events.enable();
+      try {
+        Blockly.serialization.workspaces.load(JSON.parse(contenido), ws);
+      } finally {
+        Blockly.Events.enable();
+      }
       ajustarTope();
     };
     cargar(json);
@@ -131,6 +135,8 @@ export default function BlocksPanel() {
         editor.setGroupFileContent(editor.activeGroupId, propio.id, json);
       const sketch = archivos.find((f) => f.name.endsWith('.ino'));
       const cpp = generar(ws);
+      const avisos = choques();
+      for (const b of ws.getAllBlocks(false)) b.setWarningText(avisos.get(b) ?? null, 'pines');
       if (sketch && sketch.content !== cpp) editor.setFileContent(sketch.id, cpp);
     };
 

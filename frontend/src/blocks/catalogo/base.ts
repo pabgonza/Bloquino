@@ -57,6 +57,8 @@ const lista = (name: string, valores: (string | number)[]) =>
     name,
     valores.map((v) => [String(v), String(v)]),
   );
+// En la paleta, cada componente sale con pines que no usa otro: servo y LED RGB
+// no pueden compartir temporizador (ver generador/pines.ts).
 // Los pines 0 y 1 quedan reservados al puerto serie.
 export const pin = (name = 'PIN') => lista(name, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 export const pinPwm = (name = 'PIN') => lista(name, [3, 5, 6, 9, 10, 11]);

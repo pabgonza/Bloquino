@@ -8,6 +8,7 @@ import type { Blockly } from '../blockly';
 import { SOMBREROS } from '../catalogo';
 import { TECLAS } from '../../bloquino/componentes/teclas';
 import { control, gen } from './bloques';
+import { nombrarTodo } from './nombres';
 import { contextoClasico, contextoCorrutinas } from './contexto';
 
 // Corrutinas sin pila, al estilo protothreads: cada punto de espera guarda su
@@ -28,7 +29,19 @@ const seccion = (lineas: Set<string>, separador = '\n') =>
 const lineas = (xs: Iterable<string>) => [...xs].map((l) => `  ${l}\n`).join('');
 const sangrar = (codigo: string) => codigo && gen.prefixLines(codigo, '  ');
 
-export function generar(ws: Blockly.Workspace, paralelo = false): string {
+/**
+ * El sketch del área de trabajo. Se arma dos veces: la primera dice qué
+ * nombres propios usa este programa (`cronometro`, `paso`…), y solo esos le
+ * quitan el nombre a una variable del alumno.
+ */
+export function generar(ws: Blockly.Workspace): string {
+  nombrarTodo(ws, () => true);
+  const palabras = new Set(armar(ws).match(/\w+/g));
+  nombrarTodo(ws, (n) => palabras.has(n));
+  return armar(ws);
+}
+
+function armar(ws: Blockly.Workspace, paralelo = false): string {
   const scripts = ws.getTopBlocks(true).filter((b) => SOMBREROS.includes(b.type) && b.isEnabled());
   const clasico =
     !paralelo &&
@@ -48,14 +61,17 @@ export function generar(ws: Blockly.Workspace, paralelo = false): string {
     }
     // Un bloque que trabaja de fondo (una canción que sigue sonando) pide
     // código en cada vuelta y no convive con delay(): se arma con corrutinas.
-    if (ctx.tick.size) return generar(ws, true);
+    if (ctx.tick.size) return armar(ws, true);
   } else {
     scripts.forEach((script, i) => {
       ctx.locales.clear();
       const pin = script.getFieldValue('PIN');
       const alSoltar = script.type === 'ab_cuando_suelta';
       const deBoton = alSoltar || script.type === 'ab_cuando_boton';
-      if (deBoton) ctx.setup.add(`pinMode(${pin}, INPUT_PULLUP);`);
+      if (deBoton) {
+        ctx.setup.add(`pinMode(${pin}, INPUT_PULLUP);`);
+        ctx.usos.push({ bloque: script, pin, uso: 'BOTON' });
+      }
       let cuerpo = gen.blockToCode(script.getNextBlock()) as string;
       if (deBoton) {
         // Se repite por cada pulsación: corre al presionar o, en el otro

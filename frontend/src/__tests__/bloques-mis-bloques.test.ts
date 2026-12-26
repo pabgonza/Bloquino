@@ -329,7 +329,7 @@ describe('modo corrutinas', () => {
     ] as const)
       expect(cuerpo(codigo, programa)).toEqual([
         'static float parpadear_veces;',
-        'static int parpadear_vez;',
+        'static long parpadear_vez;',
         'EMPEZAR();',
         'while (true) {',
         '  // parpadear (veces = ' + veces + ') veces',
@@ -363,7 +363,7 @@ describe('modo corrutinas', () => {
       defParpadear(),
     ]);
     expect(cuerpo(codigo, 'programa1')).toContain('doble_parpadear_veces = 2;');
-    expect(codigo).toContain('static int doble_parpadear_vez;');
+    expect(codigo).toContain('static long doble_parpadear_vez;');
   });
 
   it('un bloque con un bloque de fondo pasa el programa a corrutinas', () => {

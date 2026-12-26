@@ -13,7 +13,7 @@ await espera(600);
 const enPaleta = await forma('ab_tocar_nota', 0, true);
 const ultimo = await forma('ab_esperar', 1);
 await arrastrar({ x: enPaleta.x + 14, y: enPaleta.y + enPaleta.h / 2 }, { x: ultimo.x + 14, y: ultimo.y + ultimo.h + enPaleta.h / 2 });
-R['1 encajar'] = /delay\(1000\); \/ tone\(8, 262, 500\);/.test(await sketch());
+R['1 encajar'] = /delay\(1000\); \/ tone\(8, 262\); \/ delay\(500\);/.test(await sketch());
 
 // 2. Menú del pin del primer LED: 13 → 12.
 const pinLed = await campoDe('ab_led', 1);

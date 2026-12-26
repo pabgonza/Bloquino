@@ -116,5 +116,20 @@
   "AB_SERIE_HAY": "¿hay datos en el puerto serie?",
   "AB_SERIE_NUMERO": "leer número del puerto serie",
   "AB_SERIE_TEXTO": "leer texto del puerto serie",
-  "AB_COMENTARIO": "comentario %1"
+  "AB_COMENTARIO": "comentario %1",
+
+  "AB_PIN_REPETIDO": "El pin %1 también lo usa %2. Cambia uno de los dos.",
+  "AB_SIN_BRILLO": "Con %1 en el programa, el pin %2 solo prende y apaga: no puede dar brillo.",
+  "AB_BRILLO_EN": "Pines que sí pueden: %1.",
+  "AB_BRILLO_NINGUNO": "No queda libre otro pin que pueda.",
+  "AB_USO_SALIDA": "un LED",
+  "AB_USO_SONIDO": "el buzzer",
+  "AB_USO_SERVO": "el servo",
+  "AB_USO_BOTON": "un botón",
+  "AB_USO_LECTURA": "un bloque que lee ese pin",
+  "AB_USO_DISTANCIA": "el sensor de distancia",
+  "AB_USO_DHT": "el sensor de temperatura",
+  "AB_USO_CONTROL": "el receptor del control",
+  "AB_USO_LCD": "la pantalla LCD",
+  "AB_USO_DISPLAY": "el display"
 }

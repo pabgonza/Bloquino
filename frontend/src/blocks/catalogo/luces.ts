@@ -91,7 +91,7 @@ export default categoria(
   [
     { type: 'ab_led', fields: { ESTADO: 'HIGH', PIN: '13' } },
     { type: 'ab_led', fields: { ESTADO: 'LOW', PIN: '13' } },
-    { type: 'ab_led_brillo', fields: { PIN: '9' }, inputs: { BRILLO: num(50) } },
-    { type: 'ab_led_rgb', fields: { COMUN: 'anodo', R: '9', G: '10', B: '11' } }, // el LED del kit
+    { type: 'ab_led_brillo', fields: { PIN: '11' }, inputs: { BRILLO: num(50) } },
+    { type: 'ab_led_rgb', fields: { COMUN: 'anodo', R: '6', G: '5', B: '3' } }, // el LED del kit
   ],
 );
