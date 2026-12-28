@@ -126,6 +126,28 @@ describe('borrar', () => {
   });
 });
 
+it('deshacer y rehacer una placa agregada o borrada conserva lo último que se programó', () => {
+  const programar = (id: string, texto: string) =>
+    useEditorStore.getState().setGroupFileContent(`group-${id}`, programaDe(id)[0].id, texto);
+  const antes = grupo.foto();
+  const id = sim().addBoard('arduino-uno', 400, 0);
+  grupo.registrar('Agregar placa', antes);
+  programar(id, 'mio');
+  sim().undo();
+  expect(sim().boards).toHaveLength(1);
+  sim().redo();
+  expect(programaDe(id)[0].content).toBe('mio');
+
+  window.confirm = () => true;
+  grupo.fijar([id]);
+  grupo.borrar();
+  sim().undo();
+  programar(id, 'mio, corregido');
+  sim().redo();
+  sim().undo();
+  expect(programaDe(id)[0].content).toBe('mio, corregido');
+});
+
 describe('numerar las placas', () => {
   it('cada placa nueva, pegada o sin número recibe el menor número libre', () => {
     const nombre = (id: string) => sim().boards.find((b) => b.id === id)!.name;

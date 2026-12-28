@@ -169,10 +169,15 @@ describe('contadores', () => {
     };
     const codigo = sketch([alIniciar(contar), alIniciar(esperar(1))], [{ name: 'i', id: 'vi' }]);
     expect(codigo).not.toContain('float i');
-    expect(cuerpo(codigo, 'programa1').slice(0, 3)).toEqual([
-      'static int i;',
+    expect(cuerpo(codigo, 'programa1')).toEqual([
       'EMPEZAR();',
-      'for (i = 1; i <= 10; i++) {',
+      '{',
+      '  static int i;',
+      '  for (i = 1; i <= 10; i++) {',
+      '    ESPERAR(1000);',
+      '  }',
+      '}',
+      'TERMINAR();',
     ]);
     // El script que no cuenta no declara nada.
     expect(cuerpo(codigo, 'programa2')[0]).toBe('EMPEZAR();');

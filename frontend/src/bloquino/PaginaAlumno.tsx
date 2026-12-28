@@ -202,7 +202,12 @@ export function PaginaAlumno() {
         >
           {textos.nuevo}
         </button>
-        <button className="bq-boton bq-boton-menor" onClick={() => selector.current!.click()}>
+        <button
+          className="bq-boton bq-boton-menor"
+          // Esta pestaña ya no guarda: lo que se abriera aquí se perdería.
+          disabled={guardado === 'otraPestana'}
+          onClick={() => selector.current!.click()}
+        >
           {textos.abrir}
         </button>
         <input

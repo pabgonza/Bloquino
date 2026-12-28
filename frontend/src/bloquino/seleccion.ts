@@ -105,8 +105,14 @@ function volverA(f: Foto) {
 /** Registra lo que cambió desde `antes` como un solo paso de deshacer. */
 export function registrar(descripcion: string, antes: Foto) {
   const despues = foto();
+  // La foto que se deja anota cómo quedaron los programas: una placa que se
+  // quita al ir y reaparece al volver trae lo último que se programó.
+  const ir = (destino: Foto, origen: Foto) => {
+    Object.assign(origen.programas, foto().programas);
+    volverA(destino);
+  };
   sim().pushCommand(
-    { description: descripcion, execute: () => volverA(despues), undo: () => volverA(antes) },
+    { description: descripcion, execute: () => ir(despues, antes), undo: () => ir(antes, despues) },
     { applyNow: false },
   );
 }

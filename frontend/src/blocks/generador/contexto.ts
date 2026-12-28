@@ -37,8 +37,12 @@ export interface Contexto {
   dentroDe: string[];
   esperar(ms: string): string;
   esperarHasta(condicion: string): string;
-  /** Lo que va en el `for` para declarar las variables de un bucle y darles su valor */
-  contador(tipo: (typeof TIPOS)[number], valores: Record<string, string>): string;
+  /**
+   * Lo que va en el `for` para declarar las variables de un bucle y darles su
+   * valor. Con corrutinas la declaración va aparte, en `donde`: por omisión, al
+   * comienzo del script.
+   */
+  contador(tipo: (typeof TIPOS)[number], valores: Record<string, string>, donde?: Set<string>): string;
   /** Lo que va al final de cada vuelta de un bucle que puede no terminar */
   vuelta(): string;
 }
@@ -76,11 +80,11 @@ export function contextoCorrutinas(): Contexto {
     paralelo: true,
     esperar: (ms) => `ESPERAR(${ms});\n`,
     esperarHasta: (condicion) => `ESPERAR_HASTA(${condicion});\n`,
-    contador: (tipo, valores) => {
+    contador: (tipo, valores, donde = ctx.locales) => {
       for (const nombre of Object.keys(valores)) {
         // Dos bucles del script comparten el nombre: queda el tipo más ancho.
-        const previo = TIPOS.findIndex((t) => ctx.locales.delete(`static ${t} ${nombre};`));
-        ctx.locales.add(`static ${TIPOS[Math.max(previo, TIPOS.indexOf(tipo))]} ${nombre};`);
+        const previo = TIPOS.findIndex((t) => donde.delete(`static ${t} ${nombre};`));
+        donde.add(`static ${TIPOS[Math.max(previo, TIPOS.indexOf(tipo))]} ${nombre};`);
       }
       return asignar(valores);
     },

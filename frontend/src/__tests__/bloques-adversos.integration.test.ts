@@ -109,6 +109,19 @@ describe.skipIf(!CON_BACKEND)('programas adversos en el simulador', { timeout: 1
     }
   });
 
+  it('contar dentro de contar con la misma variable, sin tocar la del programa, en los dos modos', async () => {
+    const vuelta: B = { ...decir(txt('x')), next: { block: { type: 'ab_esperar', inputs: { S: num(0.01) } } } };
+    const programa = [
+      fijar('i', num(50)),
+      contar('i', num(1), num(3), contar('i', num(1), azar(3, 3), vuelta)),
+      decir(v('i')),
+    ];
+    for (const otros of [[], [alIniciar(parpadeo(12, 0.1))]]) {
+      const { lineas } = await serie(500, [alIniciar(...programa), ...otros], [{ name: 'i', id: 'i' }]);
+      expect(lineas).toEqual([...Array(9).fill('x'), '50.00']);
+    }
+  });
+
   it('un comentario con barra al final no se come el bloque siguiente', async () => {
     const { encendido } = await serie(200, [
       alIniciar({ type: 'ab_comentario', fields: { TEXTO: 'enciendo \\' } }, led('HIGH')),

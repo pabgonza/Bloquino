@@ -198,11 +198,16 @@ G.ab_contar = (b) => {
   const v = propio(nombreVariable(b));
   const hasta = valor(b, 'HASTA');
   const tope = fijo(b, 'HASTA') ? hasta : nombrar(`tope/${v}`, `tope_${v}`, '_propio');
-  const inicio = gen.ctx.contador(cuentaCorta(b) ? 'int' : 'long', {
-    [v]: valor(b, 'DESDE'),
-    ...(tope !== hasta && { [tope]: hasta }),
-  });
-  return `for (${inicio}; ${v} <= ${tope}; ${v}++) {\n${cuerpo(b)}}\n`;
+  const propias = new Set<string>();
+  const inicio = gen.ctx.contador(
+    cuentaCorta(b) ? 'int' : 'long',
+    { [v]: valor(b, 'DESDE'), ...(tope !== hasta && { [tope]: hasta }) },
+    propias,
+  );
+  const bucle = `for (${inicio}; ${v} <= ${tope}; ${v}++) {\n${cuerpo(b)}}\n`;
+  // Con corrutinas, entre llaves: el contador vale solo en su bucle, y no tapa
+  // la variable del programa ni la de un `contar` que lo rodea.
+  return propias.size ? `{\n${gen.prefixLines([...propias, bucle].join('\n'), gen.INDENT)}}\n` : bucle;
 };
 G.ab_si = (b) => `if (${condicion(b)}) {\n${cuerpo(b)}}\n`;
 G.ab_si_sino = (b) => `if (${condicion(b)}) {\n${cuerpo(b)}} else {\n${cuerpo(b, 'SINO')}}\n`;
@@ -237,11 +242,19 @@ G.ab_led = G.ab_pin_digital = (b) => `digitalWrite(${pin(b, 'SALIDA', 'OUTPUT')}
 /** Pin de un analogWrite: con 0 o 255 fijos prende o apaga, y no necesita brillo. */
 const pinBrillo = (b: Bloque, pwm: string | number, nombre?: string) =>
   pin(b, 'SALIDA', 'OUTPUT', nombre, !['0', '255'].includes(String(pwm)));
+/** ¿Va siempre de 0 a 100? La perilla, y un `restringir` o un `contar` entre esos números. */
+const esPorcentaje = (b: Bloque | null) => {
+  const entre = (de: Bloque, ...topes: string[]) =>
+    topes.every((t) => Number(valor(de, t)) >= 0 && Number(valor(de, t)) <= 100);
+  if (b?.type === 'ab_restringir') return entre(b, 'A', 'B');
+  const bucle = b?.type === 'variables_get' && bucleDe(b);
+  return b?.type === 'ab_perilla' || (!!bucle && cuentaCorta(bucle) && entre(bucle, 'DESDE', 'HASTA'));
+};
 G.ab_led_brillo = (b) => {
   const n = valor(b, 'BRILLO');
   const pwm = esNumero(n)
     ? Math.round(Math.min(100, Math.max(0, Number(n))) * 2.55)
-    : `map(${n}, 0, 100, 0, 255)`;
+    : `map(${esPorcentaje(b.getInputTargetBlock('BRILLO')) ? n : restringir(`${n}, 0, 100`)}, 0, 100, 0, 255)`;
   return `analogWrite(${pinBrillo(b, pwm)}, ${pwm});\n`;
 };
 // Cátodo común: nivel alto = encendido. Ánodo común, al revés.

@@ -59,3 +59,10 @@ El editor en modo profe SHALL NOT guardar ni restaurar el proyecto del alumno.
 #### Scenario: Profe en el mismo navegador
 - **WHEN** el profesor abre `/editor?profe` en el navegador de un alumno, cambia algo y vuelve a `/editor?alumno`
 - **THEN** el proyecto del alumno está como lo dejó
+
+### Requirement: La pestaña atrasada no abre otro proyecto
+Mientras la página avisa que el proyecto se abrió en otra pestaña y ya no guarda, Nuevo y Abrir SHALL estar deshabilitados.
+
+#### Scenario: Abrir en la pestaña atrasada
+- **WHEN** la página avisa que el proyecto se abrió en otra pestaña
+- **THEN** Abrir no responde, y tras traer la otra versión vuelve a funcionar

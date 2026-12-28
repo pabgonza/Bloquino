@@ -184,6 +184,25 @@ describe('cada entrada se lee una vez', () => {
   });
 });
 
+describe('brillo fuera de 0 a 100', () => {
+  const brillo = (BRILLO: object): B => ({ type: 'ab_led_brillo', fields: { PIN: '9' }, inputs: { BRILLO } });
+  const linea = (b: B) => sketch([alIniciar(b)], variables('i')).match(/analogWrite.*|for .*/g)!.at(-1);
+
+  it('un valor que puede pasarse se limita, y una medida se lee una vez', () => {
+    expect(linea(brillo(v()))).toBe('analogWrite(9, map(constrain(i, 0, 100), 0, 100, 0, 255));');
+    expect(linea(brillo(distancia))).toBe('analogWrite(9, map(restringir(distanciaCm(7, 6), 0, 100), 0, 100, 0, 255));');
+    expect(linea(contar(num(0), num(255), brillo(v())))).toContain('constrain(i, 0, 100)');
+    expect(linea(contar(num(-50), num(50), brillo(v())))).toContain('constrain(i, 0, 100)');
+  });
+
+  it('la perilla, un restringir y un contador de 0 a 100 no lo necesitan', () => {
+    expect(linea(brillo(restringir(v())))).toBe('analogWrite(9, map(constrain(i, 0, 100), 0, 100, 0, 255));');
+    const perilla = { block: { type: 'ab_perilla', fields: { PIN: 'A0' } } };
+    expect(linea(brillo(perilla))).not.toContain('constrain');
+    expect(linea(contar(num(0), num(100), brillo(v())))).toBe('analogWrite(9, map(i, 0, 100, 0, 255));');
+  });
+});
+
 describe('los textos no son código', () => {
   it.each(['fin \\', 'fin \\\\ ', '\\'])('comentario %j', (t) => {
     const codigo = sketch([alIniciar(comentario(t), led('HIGH'))]);

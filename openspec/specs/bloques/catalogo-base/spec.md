@@ -118,3 +118,10 @@ El catálogo SHALL incluir, en la categoría Avanzado, `fijar pin [p] en [ALTA/B
 #### Scenario: Textos con tilde en el monitor
 - **WHEN** se usa `decir [¡Función número 1!]`
 - **THEN** el monitor serie del simulador muestra el texto con sus tildes
+
+### Requirement: Brillo limitado
+`brillo del LED` SHALL tratar un valor menor que 0 como 0 y uno mayor que 100 como 100, también cuando sale de una variable, una medida o una cuenta.
+
+#### Scenario: Brillo que se pasa
+- **WHEN** una variable vale 200 y se usa como brillo del LED
+- **THEN** el LED queda al 100 %

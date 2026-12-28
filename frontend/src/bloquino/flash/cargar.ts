@@ -25,6 +25,8 @@ export const useCarga = create<{ carga: Carga | null; placaReal: boolean; nombre
 
 // Puerto de cada placa del circuito (id → puerto), mientras dure la página.
 const puertos = new Map<string, SerialPort>();
+// Puertos que no abrieron: no se vuelven a usar sin que el alumno los elija.
+const cerrados = new WeakSet<SerialPort>();
 
 // Fabricantes USB de las placas y sus clones (Arduino, CH340, FTDI, CP210x):
 // así el selector no ofrece los puertos Bluetooth del computador.
@@ -45,7 +47,11 @@ async function soltarPlaca() {
 useSimulatorStore.subscribe((s) => {
   if (monitor && s.boards.some((b) => b.running)) void soltarPlaca();
 });
-if ('serial' in navigator) navigator.serial.addEventListener('disconnect', () => void soltarPlaca());
+if ('serial' in navigator)
+  navigator.serial.addEventListener('disconnect', ({ target }) => {
+    for (const [id, puerto] of puertos) if (puerto === target) puertos.delete(id);
+    void soltarPlaca();
+  });
 
 export const cargarALaPlaca = () => deAUno(cargar);
 
@@ -63,7 +69,7 @@ async function cargar() {
     // Con una placa sirve el puerto ya autorizado; con varias, cada placa elige el suyo.
     puerto =
       puertos.get(placa.id) ??
-      (sim.boards.length === 1 ? (await navigator.serial.getPorts())[0] : undefined) ??
+      (sim.boards.length === 1 ? (await navigator.serial.getPorts()).find((p) => !cerrados.has(p)) : undefined) ??
       (await navigator.serial.requestPort({ filters: FILTROS }).catch(() => {
         throw new ErrorDeCarga('sinElegir');
       }));
@@ -109,11 +115,11 @@ async function cargar() {
     const motivo = (
       error instanceof ErrorDeCarga ? error.motivo : 'sinRespuesta'
     ) as keyof typeof textos.carga.fallas;
-    // Una placa recordada que no responde se olvida: la próxima vez se elige de nuevo.
-    if (motivo === 'sinRespuesta') {
-      puertos.delete(placa.id);
-      void puerto?.forget?.().catch(() => {});
-    }
+    // Una placa recordada que no responde o no abre se olvida: la próxima vez se
+    // elige de nuevo. La ocupada conserva el permiso: puede usarla otra pestaña.
+    if (motivo === 'sinRespuesta' || motivo === 'ocupada') puertos.delete(placa.id);
+    if (motivo === 'sinRespuesta') void puerto?.forget?.().catch(() => {});
+    if (motivo === 'ocupada') cerrados.add(puerto!);
     pasar({
       fase: 'error',
       mensaje: textos.carga.fallas[motivo],
