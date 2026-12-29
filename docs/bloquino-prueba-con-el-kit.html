@@ -86,7 +86,7 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 
 <h3>Antes de empezar</h3>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>La sala ya tiene los arreglos (reconstruida el 26-dic). Con Docker Desktop abierto, entrar a <code>http://localhost</code> en Chrome.</span></label></li>
+  <li><label><input type="checkbox" checked><span>La sala ya tiene los arreglos (reconstruida el 26-dic). Con Docker Desktop abierto, entrar a <code>http://localhost</code> en Chrome.</span></label></li>
   <li><label><input type="checkbox"><span>Buzzer <b>pasivo</b> (el que no pita solo con 5V). Monitor serie en «Nueva línea».</span></label></li>
 </ul>
 <p class="sub" style="margin:8px 0 0">Cada ejemplo: botón «Abrir» → <code>repo\frontend\public\ejemplos\NN-….bloquino</code> → «Cargar a la placa». Los pines de cada tabla son los del programa: no cambiar bloques. Rojo = 5V, negro = GND.</p>
@@ -306,14 +306,15 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 <p class="sub">Sin armar nada. Detalle en <a href="bloquino-dia-de-clase.md">bloquino-dia-de-clase.md</a>.</p>
 <pre>New-NetFirewallRule -DisplayName "Bloquino" -Direction Inbound -Protocol TCP -LocalPort 80,443 -Action Allow</pre>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>Regla de firewall creada (PowerShell como administrador, una vez).</span></label></li>
-  <li><label><input type="checkbox"><span><code>.\scripts\sala.ps1</code> y anotar la IP.</span></label></li>
-  <li><label><input type="checkbox"><span>Desde un celular en la misma red: <code>https://IP</code>, aceptar el aviso, «Iniciar simulación» y la «L» parpadea.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Regla de firewall creada (PowerShell como administrador, una vez).</span></label></li>
+  <li><label><input type="checkbox" checked><span><code>.\scripts\sala.ps1</code> y anotar la IP.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Desde un celular en la misma red: <code>https://IP</code>, aceptar el aviso, «Iniciar simulación» y la «L» parpadea.</span></label></li>
   <li><label><input type="checkbox"><span>Desde otro computador (Chrome o Edge) con el clon por USB: <code>https://IP</code> aceptando el aviso → «Cargar a la placa» → «¡Listo!».</span></label></li>
   <li><label><input type="checkbox"><span>En ese computador, con la autoridad instalada (<code>http://IP/ca.crt</code>): entra sin aviso y carga.</span></label></li>
   <li><label><input type="checkbox"><span>En un notebook de la sala: 10 parpadeos del ejemplo 01 tardan unos 20 s (si tarda mucho más, la simulación va lenta ahí).</span></label></li>
 </ul>
-<textarea class="nota" placeholder="Notas de la sala"></textarea>
+<textarea class="nota" placeholder="Notas de la sala">26-dic: regla de firewall creada y limitada a la red local (LocalSubnet), igual que las dos de Docker Desktop. Desde el celular carga y simula el LED (probado antes de limitar las reglas).
+En este notebook, desde http://localhost en Chrome, «Cargar a la placa» con el UNO original: «¡Listo!». Falta desde otro computador.</textarea>
 </section>
 
 <section id="arreglos" data-prueba>
@@ -321,12 +322,12 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 <p class="sub">Lo que cambió con los arreglos y solo se ve con la placa. Los programas están en <code>repo\docs\pruebas-placa\</code>: botón «Abrir» y «Cargar a la placa».</p>
 <h3><code>azar.bloquino</code> · solo la placa, monitor serie abierto</h3>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>Dice un número del 1 al 6 cada segundo.</span></label></li>
-  <li><label><input type="checkbox"><span>Apretar RESET cinco veces y anotar los primeros cinco números de cada vez: no es siempre la misma lista. (En la simulación sí puede repetirse.)</span></label></li>
+  <li><label><input type="checkbox" checked><span>Dice un número del 1 al 6 cada segundo.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Apretar RESET cinco veces y anotar los primeros cinco números de cada vez: no es siempre la misma lista. (En la simulación sí puede repetirse.)</span></label></li>
 </ul>
 <h3><code>espera-larga.bloquino</code> · solo la placa, con cronómetro (2 minutos)</h3>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>Dice 38; a los 38 s, 39; a los 39 s, 40; a los 40 s, «fin». Antes se quedaba pegado en el 38.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Dice 38; a los 38 s, 39; a los 39 s, 40; a los 40 s, «fin». Antes se quedaba pegado en el 38.</span></label></li>
 </ul>
 <h3><code>tildes-lcd.bloquino</code> · con el armado 5 (la LCD)</h3>
 <ul class="lista">
@@ -334,10 +335,10 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 </ul>
 <h3>Servo · en la pantalla, con <a href="#p2">05-perilla-magica</a></h3>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>Mover la perilla, detener e iniciar varias veces: el servo nunca da vueltas sin fin.</span></label></li>
-  <li><label><input type="checkbox"><span>Borrar el cable de 5V del servo y simular: no se mueve, igual que el de verdad.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Mover la perilla, detener e iniciar varias veces: el servo nunca da vueltas sin fin.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Borrar el cable de 5V del servo y simular: no se mueve, igual que el de verdad.</span></label></li>
 </ul>
-<textarea class="nota" placeholder="Notas de los arreglos: qué programa, qué esperabas y qué pasó"></textarea>
+<textarea class="nota" placeholder="Notas de los arreglos: qué programa, qué esperabas y qué pasó">26-dic, UNO original en COM7. Azar, 6 reinicios: 6 4 3 5 2 3 / 5 5 6 2 6 6 / 6 4 1 2 5 4 / 4 6 3 3 6 3 / 1 6 4 2 4 3 / 2 2 5 3 2 1. Espera larga: 37,9 s, 39,0 s y 40,0 s. Servo en la pantalla: 6 reinicios, siempre entre 0 y 180; sin 5V se queda en 0. Falta la LCD.</textarea>
 </section>
 
 <section id="pagina" data-prueba>
@@ -345,26 +346,26 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 <p class="sub">Para ir marcando en cualquier momento, mientras se arma otra cosa.</p>
 <h3>Nuevo del 24-dic</h3>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>Servo en el pin 9 y brillo del LED en el 10: el bloque muestra un triángulo y, con un clic, dice qué pines sirven.</span></label></li>
-  <li><label><input type="checkbox"><span>El mismo proyecto en dos pestañas: al cambiar algo en una, la otra avisa que ya no guarda y ofrece ver la otra versión.</span></label></li>
-  <li><label><input type="checkbox"><span>Apretar «Iniciar simulación» muchas veces seguidas: arranca una sola vez.</span></label></li>
-  <li><label><input type="checkbox"><span>Con el contenedor apagado (<code>docker stop bloquino</code>; después, <code>docker start bloquino</code>) y la página ya abierta, cambiar el programa e iniciar: dice «Sin conexión», no que el programa está malo.</span></label></li>
-  <li><label><input type="checkbox"><span>Bloque del LED RGB recién sacado de la paleta: sale en los pines 6, 5 y 3, como en las slides.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Servo en el pin 9 y brillo del LED en el 10: el bloque muestra un triángulo y, con un clic, dice qué pines sirven.</span></label></li>
+  <li><label><input type="checkbox" checked><span>El mismo proyecto en dos pestañas: al cambiar algo en una, la otra avisa que ya no guarda y ofrece ver la otra versión.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Apretar «Iniciar simulación» muchas veces seguidas: arranca una sola vez.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Con el contenedor apagado (<code>docker stop bloquino</code>; después, <code>docker start bloquino</code>) y la página ya abierta, cambiar el programa e iniciar: dice «Sin conexión», no que el programa está malo.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Bloque del LED RGB recién sacado de la paleta: sale en los pines 6, 5 y 3, como en las slides.</span></label></li>
 </ul>
 <h3>Armar y programar</h3>
 <ul class="lista">
-  <li><label><input type="checkbox"><span>Pasar el mouse por un agujero de la protoboard marca su tira; por un riel, el riel entero. También con la protoboard girada.</span></label></li>
-  <li><label><input type="checkbox"><span>Agregar varios componentes seguidos: ninguno cae encima de otro ni de la placa.</span></label></li>
-  <li><label><input type="checkbox"><span>LED sin resistencia y simular: aparece «Revisa tu circuito», en español. Lo mismo con un display de 7 segmentos o un LED RGB directo a los pines.</span></label></li>
-  <li><label><input type="checkbox"><span>Arrastrar bloques, cambiar un menú, escribir un número y botar un bloque.</span></label></li>
-  <li><label><input type="checkbox"><span><code>empezar canción</code> con un parpadeo debajo: suena y parpadea a la vez.</span></label></li>
-  <li><label><input type="checkbox"><span>Recargar la página a mitad de un armado: vuelve todo, encuadrado.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Pasar el mouse por un agujero de la protoboard marca su tira; por un riel, el riel entero. También con la protoboard girada.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Agregar varios componentes seguidos: ninguno cae encima de otro ni de la placa.</span></label></li>
+  <li><label><input type="checkbox" checked><span>LED sin resistencia y simular: aparece «Revisa tu circuito», en español. Lo mismo con un display de 7 segmentos o un LED RGB directo a los pines.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Arrastrar bloques, cambiar un menú, escribir un número y botar un bloque.</span></label></li>
+  <li><label><input type="checkbox" checked><span><code>empezar canción</code> con un parpadeo debajo: suena y parpadea a la vez.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Recargar la página a mitad de un armado: vuelve todo, encuadrado.</span></label></li>
   <li><label><input type="checkbox"><span>Varias piezas a la vez (Shift + clic, Ctrl+A, Shift + arrastrar): mover, girar con R, borrar, copiar, pegar y Ctrl+Z. ¿Se entiende el contorno punteado?</span></label></li>
-  <li><label><input type="checkbox"><span>Copiar y pegar la placa: la copia trae su programa, y borrarla pide confirmar.</span></label></li>
+  <li><label><input type="checkbox" checked><span>Copiar y pegar la placa: la copia trae su programa, y borrarla pide confirmar.</span></label></li>
   <li><label><input type="checkbox"><span>Mis bloques (ejemplo 14): ¿se entiende que el «definir» no corre solo?</span></label></li>
   <li><label><input type="checkbox"><span><code>esperar … segundos o hasta que</code> (ejemplo 15): tres pulsaciones y la alarma suena al tiro. ¿Se entiende el «o hasta que»?</span></label></li>
 </ul>
-<textarea class="nota" placeholder="Notas de la página"></textarea>
+<textarea class="nota" placeholder="Notas de la página">26-dic, probado por script en Chrome: funciona todo. Sin marcar, las tres preguntas de opinión: contorno punteado, Mis bloques y «o hasta que». El sonido se midió por frecuencia, no de oído.</textarea>
 </section>
 
 <section id="no">
@@ -385,7 +386,7 @@ button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid
 
 <section id="res">
 <h2>Resultados</h2>
-<p class="sub">Las marcas y notas se guardan en este navegador. Para pasarlas a Claude:</p>
+<p class="sub">Las marcas y notas se guardan en este navegador (Chrome o Edge; en el panel de Claude se pierden al cerrar). Para pasarlas a Claude:</p>
 <button id="copiar">Copiar resultados</button>
 <textarea id="salida" readonly style="display:none; min-height:200px"></textarea>
 </section>
@@ -398,8 +399,8 @@ for (const s of pruebas) {
     const marca = c.type === 'checkbox';
     const clave = 'bq-placa|' + s.id + '|' + (marca ? c.nextElementSibling.textContent : 'nota');
     const guardado = localStorage.getItem(clave);
-    // Sin nada guardado vale lo que trae la página: los armados ya probados vienen marcados.
-    if (!marca) c.value = guardado || ''; else if (guardado !== null) c.checked = guardado === '1';
+    // Sin nada guardado vale lo que trae la página: lo ya probado viene marcado y con sus notas.
+    if (!marca) c.value = guardado ?? c.value; else if (guardado !== null) c.checked = guardado === '1';
     c.addEventListener('input', () => { localStorage.setItem(clave, marca ? (c.checked ? '1' : '') : c.value); avance(); });
     campos.push(c);
   }
