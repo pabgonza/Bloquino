@@ -200,7 +200,7 @@ See [backend documentation](../backend/README.md) for API details.
 ## References
 
 - [Main Project README](../README.md)
-- [Development Guide (CLAUDE.md)](../CLAUDE.md)
+- [Development Guide (AGENTS.md)](../AGENTS.md)
 - [Architecture Documentation](../docs/ARCHITECTURE.md)
 - [Wokwi Integration](../docs/WOKWI_LIBS.md)
 - [Monaco Editor API](https://microsoft.github.io/monaco-editor/api/index.html)
